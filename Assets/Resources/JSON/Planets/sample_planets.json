@@ -24,13 +24,13 @@
       "rockVariantNames": null,
       "battleConfigInfos": [
         {
-          "depth": -10000
+          "depth": -200000
         },
         {
-          "depth": -20000
+          "depth": -200000
         },
         {
-          "depth": -30000
+          "depth": -300000
         }
       ],
       "frequency": 0.015,

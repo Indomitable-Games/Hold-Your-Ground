@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 9145accc025128d4e8c6c52bf83162f4
+guid: 4008dcdb26934f74c9207724711ca0f3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6711571159405231536
-    second: TempShip_0
+      213: 4485909001985263414
+    second: MiningShipInventory_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -152,13 +152,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: TempShip_0
+      name: MiningShipInventory_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 683
-        height: 466
+        x: 19
+        y: 20
+        width: 552
+        height: 988
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -167,8 +167,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 05205e60795bbd2a0800000000000000
-      internalID: -6711571159405231536
+      spriteID: 6370f0e4876214e30800000000000000
+      internalID: 4485909001985263414
       vertices: []
       indices: 
       edges: []
@@ -186,8 +186,7 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable:
-      TempShip_0: -6711571159405231536
+    nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

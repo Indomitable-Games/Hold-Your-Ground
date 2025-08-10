@@ -1,5 +1,7 @@
 using Assets.Scripts;
 using Assets.Scripts.Objects;
+
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -60,7 +62,7 @@ public class PlayerController : MonoBehaviour
         if (velocity.sqrMagnitude > 0.01f) // Prevent jittering when velocity is near zero
         {
             float angle = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg;
-            transform.rotation = Quaternion.Euler(0, 0, angle - 90); // Offset by 90 degrees
+            transform.rotation = Quaternion.Euler(0, 0, angle + 90); // Offset by 90 degrees
         }
         //animator.SetFloat("Horizontal", velocity.x);
         //animator.SetFloat("Vertical", velocity.y);
@@ -131,6 +133,8 @@ public class PlayerController : MonoBehaviour
                         {
                             int currentAmount = Globals.Player.PlayerResources.GetValueOrDefault(resource, 0);
                             Globals.Player.PlayerResources[resource] = currentAmount + 1;
+                            Console.WriteLine($"{resource.Name} added, total is now : {Globals.Player.PlayerResources[resource]}");
+
 
                         }
                     }
