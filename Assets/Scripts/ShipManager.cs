@@ -1,9 +1,6 @@
 using Assets.Scripts;
 using Assets.Scripts.Objects;
 
-using NUnit.Framework;
-
-using System.Collections.Generic;
 using System.Linq;
 
 using UnityEngine;
@@ -21,8 +18,16 @@ public class ShipManager : MonoBehaviour
     private float randomBobHeight;
     private float timeOffset;
 
-    public GameObject DropShipInvetory;
+    private GameObject DropShipInvetory;
     private int shopFactionIndex;
+
+    private GameObject PlanetSelect;
+
+    public void Init(GameObject planetSelect, GameObject dropShipInventory)
+    {
+        PlanetSelect = planetSelect;
+        DropShipInvetory = dropShipInventory;
+    }
 
     void Start()
     {
@@ -87,6 +92,11 @@ public class ShipManager : MonoBehaviour
         }
 
 
-        this.DropShipInvetory.SetActive(true);
+        DropShipInvetory.SetActive(true);
+    }
+
+    public void LoadPlanetSelect()
+    {
+        PlanetSelect.SetActive(true);
     }
 }

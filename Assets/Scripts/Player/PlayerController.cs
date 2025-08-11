@@ -68,6 +68,77 @@ public class PlayerController : MonoBehaviour
         //animator.SetFloat("Vertical", velocity.y);
         //animator.SetFloat("Speed", velocity.sqrMagnitude);
         healthBar.SetHealth(healthBar.GetHealth() - 1);
+        CheckForTilesUnderPlayer();
+
+    }
+    private void CheckForTilesUnderPlayer()
+    {
+        if (!TryGetComponent<EdgeCollider2D>(out EdgeCollider2D edgeCollider))
+            return;
+
+        Vector2[] localPoints = edgeCollider.points;
+        Vector2[] worldPoints = new Vector2[localPoints.Length];
+        for (int i = 0; i < localPoints.Length; i++)
+        {
+            worldPoints[i] = (Vector2)transform.TransformPoint(localPoints[i]);
+        }
+
+        Bounds bounds = new Bounds(worldPoints[0], Vector3.zero);
+        for (int i = 1; i < worldPoints.Length; i++)
+            bounds.Encapsulate(worldPoints[i]);
+
+        bounds.Expand(0.1f);
+
+        // Loop through all world tilemaps tagged "World"
+        foreach (GameObject obj in GameObject.FindGameObjectsWithTag("World"))
+        {
+            if (!obj.TryGetComponent<Tilemap>(out Tilemap tilemap))
+                continue;
+
+            Vector3Int minCell = tilemap.WorldToCell(bounds.min);
+            Vector3Int maxCell = tilemap.WorldToCell(bounds.max);
+
+            for (int x = minCell.x; x <= maxCell.x; x++)
+            {
+                for (int y = minCell.y; y <= maxCell.y; y++)
+                {
+                    Vector3Int cellPos = new Vector3Int(x, y, 0);
+                    TileBase tile = tilemap.GetTile(cellPos);
+                    if (tile == null) continue;
+
+                    Vector3 cellCenter = tilemap.GetCellCenterWorld(cellPos);
+                    Vector2 tileSize = tilemap.cellSize;
+                    Rect tileRect = new Rect(
+                        cellCenter.x - tileSize.x / 2f,
+                        cellCenter.y - tileSize.y / 2f,
+                        tileSize.x,
+                        tileSize.y
+                    );
+
+                    bool intersects = false;
+                    for (int i = 0; i < worldPoints.Length - 1 && !intersects; i++)
+                    {
+                        intersects = LineIntersectsRect(worldPoints[i], worldPoints[i + 1], tileRect);
+                    }
+
+                    if (intersects)
+                    {
+                        if (Globals.TileResourceMap.TryGetValue(tile.name, out string resourceKey))
+                        {
+                            Resource resource = Globals.ResourceDictionary[resourceKey];
+                            if (!resource.IsBaseTile)
+                            {
+                                int currentAmount = Globals.Player.PlayerResources.GetValueOrDefault(resource, 0);
+                                Globals.Player.PlayerResources[resource] = currentAmount + 1;
+                                Console.WriteLine($"{resource.Name} added, total is now : {Globals.Player.PlayerResources[resource]}");
+                            }
+                        }
+
+                        tilemap.SetTile(cellPos, null);
+                    }
+                }
+            }
+        }
     }
 
     private void OnTriggerStay2D(Collider2D other)

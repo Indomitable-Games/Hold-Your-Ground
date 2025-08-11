@@ -11,7 +11,7 @@ public static class GameBootstrap
     {
         if (!initialized)
         {
-            Globals.LoadEverything(); // your custom loading logic
+            Globals.LoadEverything(); //custom loading logic
             initialized = true;
             Debug.Log("GameBootstrap: Globals.LoadEverything() called");
         }

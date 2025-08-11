@@ -1,42 +1,40 @@
 using Assets.Scripts;
 
+using JetBrains.Annotations;
+
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
-
 public class GenWorld : MonoBehaviour
 {
-
-
+    [Header("World Settings")]
     public Tilemap world;
+    public int chunkSize;
 
     private GameObject player;
-    private int playerGenDistance = 20; //TODO Make orthographic view
-    private int chunkSize;
+    private readonly Queue<BoundsInt> last = new();
+    private readonly HashSet<Vector2Int> generatedChunks = new();
+    private Vector2Int lastPlayerChunk = new(-9999, -9999);
 
-
-    public Queue<Vector3Int[]> last = new();
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public void Init(Tilemap T, GameObject p, int playerGenDistance, int GenDistance = 50)
     {
-        player = GameObject.FindGameObjectWithTag("Player");
-        if (player == null)
-        {
-            UnityEngine.Debug.LogError("Player not found! Make sure the Player GameObject has the correct tag.");
-        }
-        
-        int width = 6 * playerGenDistance; //TODO: Orthographic Size
+        player = p;
+        world = T;
+
+        int width = 6 * playerGenDistance;
         width += width % 6;
         chunkSize = width / 3;
 
         world.ClearAllTiles();
-        List<Vector2Int> chunkOffsets = new List<Vector2Int>
+
+        var chunkOffsets = new List<Vector2Int>
         {
             Vector2Int.zero,
             Vector2Int.down,
@@ -45,20 +43,30 @@ public class GenWorld : MonoBehaviour
             Vector2Int.down + Vector2Int.left,
             Vector2Int.down + Vector2Int.right
         };
+
+        for (int i = -GenDistance/2; i < GenDistance/2; i++)
+        {
+            for (int j = 0; j > -GenDistance; j--)
+            {
+                chunkOffsets.Add(new Vector2Int(i,j));
+            }
+        }
         GenChunkHandlerFromCoords(chunkOffsets);
     }
 
-    private HashSet<Vector2Int> generatedChunks = new();
-    private Vector2Int lastPlayerChunk = new(-9999, -9999);
-
-
-    void Update()
+    private void Start()
     {
-        Vector3 playerPos = player.transform.position;
+    }
 
-        int playerChunkX = Mathf.FloorToInt(playerPos.x / chunkSize);
-        int playerChunkY = Mathf.FloorToInt(playerPos.y / chunkSize);
-        Vector2Int playerChunk = new(playerChunkX, playerChunkY);
+    private void Update()
+    {
+        if (!player) return;
+
+        Vector3 playerPos = player.transform.position;
+        var playerChunk = new Vector2Int(
+            Mathf.FloorToInt(playerPos.x / chunkSize),
+            Mathf.FloorToInt(playerPos.y / chunkSize)
+        );
 
         if (playerChunk != lastPlayerChunk)
         {
@@ -69,117 +77,91 @@ public class GenWorld : MonoBehaviour
         if (playerPos.y < Globals.PlanetList[Globals.planetID].GetBattleDepth() - 10)
             LoadBattle();
     }
+
     private void GenerateChunksAroundPlayer(Vector2Int centerChunk)
     {
-        List<Vector2Int> chunksToGenerate = new();
+        var chunksToGenerate = new List<Vector2Int>();
+        const int radius = 1;
 
-        int radius = 1; // 1 = generate a 3x3 grid around the player
         for (int dx = -radius; dx <= radius; dx++)
         {
-            for (int dy = -radius; dy <= 0; dy++) // only generate downward if needed
+            for (int dy = -radius; dy <= 0; dy++)
             {
-                Vector2Int chunkCoord = new(centerChunk.x + dx, centerChunk.y + dy);
-                if (!generatedChunks.Contains(chunkCoord))
+                var chunkCoord = new Vector2Int(centerChunk.x + dx, centerChunk.y + dy);
+                if (generatedChunks.Add(chunkCoord))
                 {
-                    generatedChunks.Add(chunkCoord);
                     chunksToGenerate.Add(chunkCoord);
                 }
             }
         }
 
-        GenChunkHandlerFromCoords(chunksToGenerate);
+        if (chunksToGenerate.Count > 0)
+            GenChunkHandlerFromCoords(chunksToGenerate);
     }
 
     private void LoadBattle()
     {
-        Destroy(player);
+        if (player) Destroy(player);
         SceneManager.LoadScene("Battle");
     }
 
+    private void GenChunkHandlerFromCoords(List<Vector2Int> chunkCoords)
+    {
+        var sw = Stopwatch.StartNew();
 
-        private void GenChunkHandlerFromCoords(List<Vector2Int> chunkCoords)
+        // Prune old chunks
+        while (last.Count > Globals.lastChunks)
         {
-            Stopwatch sw = Stopwatch.StartNew();
-
-            while (last.Count > Globals.lastChunks)
-            {
-                Stopwatch pruneTimer = Stopwatch.StartNew();
-                Vector3Int[] positionsToRemove = last.Dequeue();
-                world.SetTiles(positionsToRemove, new TileBase[positionsToRemove.Length]);
-                pruneTimer.Stop();
-                UnityEngine.Debug.Log($"Pruned chunk in {pruneTimer.ElapsedMilliseconds} ms");
-            }
-        UnityEngine.Debug.Log($"[GenChunkHandlerFromCoords] PRUNE time: {sw.ElapsedMilliseconds} ms");
+            var boundsToRemove = last.Dequeue();
+            var emptyTiles = new TileBase[boundsToRemove.size.x * boundsToRemove.size.y];
+            world.SetTilesBlock(boundsToRemove, emptyTiles);
+        }
 
         if (chunkCoords.Count == 0) return;
 
-            List<Task<(Vector3Int[], TileBase[])>> chunkTasks = new();
-            foreach (Vector2Int coord in chunkCoords)
-            {
-                Stopwatch singleChunkTimer = Stopwatch.StartNew();
-                chunkTasks.Add(GenerateChunkDataAsync(coord));
-                singleChunkTimer.Stop();
-                UnityEngine.Debug.Log($"Scheduled chunk {coord} in {singleChunkTimer.ElapsedMilliseconds} ms");
-            }
+        // Run generation on separate threads
+        var chunkTasks = chunkCoords.Select(coord => Task.Run(() => GenerateChunkData(coord))).ToArray();
 
-            Task.WaitAll(chunkTasks.ToArray());
+        // Wait for all to finish
+        Task.WaitAll(chunkTasks);
 
-            Stopwatch tileSetTimer = Stopwatch.StartNew();
-            foreach (var task in chunkTasks)
-            {
-                world.SetTiles(task.Result.Item1, task.Result.Item2);
-                last.Enqueue(task.Result.Item1);
-            }
-            tileSetTimer.Stop();
-
-            sw.Stop();
-            UnityEngine.Debug.Log($"[GenChunkHandlerFromCoords] Total time: {sw.ElapsedMilliseconds} ms");
-            UnityEngine.Debug.Log($"[GenChunkHandlerFromCoords] Tilemap.SetTiles time: {tileSetTimer.ElapsedMilliseconds} ms");
-        }
-
-        private async Task<(Vector3Int[], TileBase[])> GenerateChunkDataAsync(Vector2Int chunkOffset)
+        // Apply results on main thread
+        foreach (var task in chunkTasks)
         {
-            Stopwatch sw = Stopwatch.StartNew();
-
-            List<Vector3Int> vector3Ints = new List<Vector3Int>();
-            List<TileBase> tileArr = new List<TileBase>();
-            List<Task<(Vector3Int[], TileBase[])>> rowTasks = new();
-
-            for (int y = 0; y < chunkSize; y++)
-            {
-                System.Drawing.Point start = new System.Drawing.Point(
-                    (int)transform.position.x + chunkOffset.x * chunkSize,
-                    (int)transform.position.y + chunkOffset.y * chunkSize + y
-                );
-                rowTasks.Add(GetChunkRowAsync(start, chunkSize));
-            }
-
-            Task.WaitAll(rowTasks.ToArray());
-
-            foreach (var task in rowTasks)
-            {
-                vector3Ints.AddRange(task.Result.Item1);
-                tileArr.AddRange(task.Result.Item2);
-            }
-
-            sw.Stop();
-            UnityEngine.Debug.Log($"HERE Chunk {chunkOffset} generated in {sw.ElapsedMilliseconds} ms");
-
-            return (vector3Ints.ToArray(), tileArr.ToArray());
+            var result = task.Result;
+            world.SetTilesBlock(result.bounds, result.tiles);
+            last.Enqueue(result.bounds);
         }
 
-        private async Task<(Vector3Int[], TileBase[])> GetChunkRowAsync(System.Drawing.Point start, int width)
+        sw.Stop();
+        UnityEngine.Debug.Log($"[GenChunkHandlerFromCoords] Total time: {sw.ElapsedMilliseconds} ms");
+    }
+
+    private (BoundsInt bounds, TileBase[] tiles) GenerateChunkData(Vector2Int chunkOffset)
+    {
+        var sw = Stopwatch.StartNew();
+
+        int originX = chunkOffset.x * chunkSize;
+        int originY = chunkOffset.y * chunkSize;
+        var bounds = new BoundsInt(originX - chunkSize / 2, originY, 0, chunkSize, chunkSize, 1);
+
+        var tiles = new TileBase[chunkSize * chunkSize];
+
+        for (int y = 0; y < chunkSize; y++)
         {
-            Vector3Int[] vector3Ints = new Vector3Int[width];
-            TileBase[] tileArr = new TileBase[width];
-            for (int x = -width / 2; x < width / 2; x++)
+            for (int x = 0; x < chunkSize; x++)
             {
-                int pos = x + (width / 2);
-                vector3Ints[pos] = new Vector3Int(x + start.X, start.Y, 0);
-                tileArr[pos] = Globals.PlanetList[Globals.planetID].GetResource(new System.Drawing.Point(vector3Ints[pos].x, vector3Ints[pos].y));
-            }
+                int tileIndex = y * chunkSize + x;
+                int worldX = bounds.x + x;
+                int worldY = bounds.y + y;
 
-            return (vector3Ints, tileArr);
+                tiles[tileIndex] = Globals.PlanetList[Globals.planetID]
+                    .GetResource(new System.Drawing.Point(worldX, worldY));
+            }
         }
-    
+
+        sw.Stop();
+        UnityEngine.Debug.Log($"Chunk {chunkOffset} generated in {sw.ElapsedMilliseconds} ms");
+        return (bounds, tiles);
+    }
 }

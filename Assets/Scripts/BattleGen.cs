@@ -8,16 +8,20 @@ public class BattleGen : MonoBehaviour
     private GameObject player;
     public Tilemap world;
 
-    public int spawnCount = 10; // Number of enemies to spawn
+    public int spawnCount = 1000000; // Number of enemies to spawn
     public float spawnIntervalMin = 1f; // Minimum spawn interval
     public float spawnIntervalMax = 3f; // Maximum spawn interval
     public int minTileDistance = 5; // Minimum tiles away from the player
     public int maxTileDistance = 10; // Maximum tiles away from the player
 
+    public GameObject EnemyChest;
+
     private static System.Random rand;
 
     void Start()
     {
+        EnemyChest = new GameObject("enemyHolder");
+        Instantiate(EnemyChest);
         rand = new System.Random();
         player = GameObject.FindGameObjectWithTag("Player");
         if (player == null)
@@ -34,9 +38,10 @@ public class BattleGen : MonoBehaviour
     {
         for (int i = 0; i < spawnCount; i++)
         {
-            yield return new WaitForSeconds(Random.Range(spawnIntervalMin, spawnIntervalMax));
+            //yield return new WaitForSeconds(Random.Range(spawnIntervalMin, spawnIntervalMax));
             SpawnEnemy();
         }
+        yield return null;
     }
 
     void SpawnEnemy()
@@ -49,6 +54,7 @@ public class BattleGen : MonoBehaviour
         Vector3 playerPosition = player.transform.position;
         Vector3 spawnPosition = new Vector3(playerPosition.x + (tileOffset * direction), playerPosition.y, playerPosition.z);
 
-        Instantiate(enemy, spawnPosition, Quaternion.identity);
+        var x = Instantiate(enemy, spawnPosition, Quaternion.identity, EnemyChest.transform);
+        x.SetActive(false);
     }
 }

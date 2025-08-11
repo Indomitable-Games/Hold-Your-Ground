@@ -65,6 +65,7 @@
     <Compile Include="Assets\Scripts\Editor\GenerateAllJsons.cs" />
     <Compile Include="Assets\Scripts\Editor\ResourceJsonGenerator.cs" />
     <Compile Include="Assets\Scripts\Editor\FactionJsonGenerator.cs" />
+    <Compile Include="Assets\Scripts\Editor\PreviewSceneEditor.cs" />
     <Compile Include="Assets\Scripts\Editor\ItemJsonGenerator.cs" />
   </ItemGroup>
   <ItemGroup>
