@@ -12,7 +12,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Ship.unity
     guid: 12aba52479866e34c963f3f6103306b4
   - enabled: 1
-    path: Assets/Scenes/Level.unity
+    path: Assets/Scenes/Mining.unity
     guid: 5657723b09ca09b42bd64b452cf19a05
   - enabled: 1
     path: Assets/Scenes/Battle.unity

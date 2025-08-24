@@ -1,14 +1,14 @@
 ﻿using UnityEngine;
 using UnityEditor;
 
-[CustomEditor(typeof(SceneInitBase), true)] // true = works for subclasses
+[CustomEditor(typeof(SceneManagerBase), true)] // true = works for subclasses
 public class SceneInitBaseEditor : Editor
 {
     public override void OnInspectorGUI()
     {
         DrawDefaultInspector();
 
-        SceneInitBase script = (SceneInitBase)target;
+        SceneManagerBase script = (SceneManagerBase)target;
 
         GUILayout.Space(10);
 

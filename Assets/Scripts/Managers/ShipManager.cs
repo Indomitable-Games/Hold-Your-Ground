@@ -19,7 +19,7 @@ public class ShipManager : MonoBehaviour
     private float timeOffset;
 
     private GameObject DropShipInvetory;
-    private int shopFactionIndex;
+    private int shopFactionIndex;   
 
     private GameObject PlanetSelect;
 
@@ -59,7 +59,7 @@ public class ShipManager : MonoBehaviour
 
     public void LaunchShip()
     {
-        SceneManager.LoadScene("Level");
+        SceneManager.LoadScene("Mining");
     }
 
     public void LoadShop()

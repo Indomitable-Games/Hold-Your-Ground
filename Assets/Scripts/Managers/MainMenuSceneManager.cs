@@ -1,24 +1,19 @@
 using UnityEngine;
 
-public class ShipInit : SceneInitBase
+public class MainMenuSceneManager : SceneManagerBase
 {
-    
     public GameObject CameraPrefab;
     public GameObject CanvasPrefab;
-    public GameObject ShipPrefab;
-    public GameObject DropShipInventoryPrefab;
-    public GameObject PlanetSelectionPrefab;
+    public GameObject MainMenuPrefab;
+    public GameObject OptionsMenuPrefab;
     public GameObject EventSystemPrefab;
+
 
     private GameObject Camera;
     private GameObject Canvas;
-    private GameObject Ship;
-    private GameObject DropShipInventory;
-    private GameObject PlanetSelection;
+    private GameObject MainMenu;
+    private GameObject OptionsMenu;
     private GameObject EventSystem;
-
-
-
     public override void ClearPreview()
     {
 
@@ -37,34 +32,26 @@ public class ShipInit : SceneInitBase
 
         if (CameraPrefab == null) Debug.LogError("Camera Null");
         if (CanvasPrefab == null) Debug.LogError("Canvas Null");
-        if (ShipPrefab == null) Debug.LogError("Ship Null");
-        if (DropShipInventoryPrefab == null) Debug.LogError("Dropship inventroy null");
-        if (PlanetSelectionPrefab == null) Debug.LogError("PlanetSelection null");
+        if (MainMenuPrefab == null) Debug.LogError("Main Menu Null");
+        if (OptionsMenuPrefab == null) Debug.LogError("Options Menu Null");
         if (EventSystemPrefab == null) Debug.LogError("Event System Null");
 
         Camera = Instantiate(CameraPrefab, transform);
-
         Canvas = Instantiate(CanvasPrefab, transform);
-        Ship = Instantiate(ShipPrefab, Canvas.transform);
-        DropShipInventory = Instantiate(DropShipInventoryPrefab, Ship.transform);
-        DropShipInventory.SetActive(false);
-        PlanetSelection = Instantiate(PlanetSelectionPrefab, Ship.transform);
-        PlanetSelection.SetActive(false);
-
+        MainMenu = Instantiate(MainMenuPrefab, Canvas.transform);
+        OptionsMenu = Instantiate(OptionsMenuPrefab, Canvas.transform);
+        OptionsMenu.SetActive(false);
         EventSystem = Instantiate(EventSystemPrefab, transform);
 
     }
 
     void Start()
     {
-
-
         // Always validate — this will still log errors if you forgot references
         if (CameraPrefab == null) Debug.LogError("Camera Null");
         if (CanvasPrefab == null) Debug.LogError("Canvas Null");
-        if (ShipPrefab == null) Debug.LogError("Ship Null");
-        if (DropShipInventoryPrefab == null) Debug.LogError("Dropship inventroy null");
-        if (PlanetSelectionPrefab == null) Debug.LogError("PlanetSelection null");
+        if (MainMenuPrefab == null) Debug.LogError("Main Menu Null");
+        if (OptionsMenuPrefab == null) Debug.LogError("Options Menu Null");
         if (EventSystemPrefab == null) Debug.LogError("Event System Null");
 
         // Only spawn the real objects when actually playing
@@ -72,14 +59,10 @@ public class ShipInit : SceneInitBase
         {
             Camera = Instantiate(CameraPrefab);
             Canvas = Instantiate(CanvasPrefab);
-            Ship = Instantiate(ShipPrefab, Canvas.transform);
-            DropShipInventory = Instantiate(DropShipInventoryPrefab, Canvas.transform);
-            DropShipInventory.SetActive(false);
-            PlanetSelection = Instantiate(PlanetSelectionPrefab, Canvas.transform);
-            PlanetSelection.SetActive(false);
+            MainMenu = Instantiate(MainMenuPrefab, Canvas.transform);
+            OptionsMenu = Instantiate(OptionsMenuPrefab, Canvas.transform);
+            OptionsMenu.SetActive(false);
             EventSystem = Instantiate(EventSystemPrefab);
-
-            Ship.GetComponent<ShipManager>().Init(PlanetSelection, DropShipInventory);
         }
     }
 

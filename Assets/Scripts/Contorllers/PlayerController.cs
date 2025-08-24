@@ -13,11 +13,12 @@ public class PlayerController : MonoBehaviour
     //[SerializeField] private float sprintMultiplier = 1.5f;
 
     public HealthBar healthBar;
-    public ResourceManager resourceManager;
 
     private Rigidbody2D rb;
     private PlayerInputHandler inputHandler;
     private Vector2 velocity;
+
+    private GameObject world;
 
     private Animator animator;
 
@@ -28,7 +29,11 @@ public class PlayerController : MonoBehaviour
         //collider2D = GetComponent<Collider2D>();
         moveSpeed = Globals.Player.Speed;
     }
-
+    public void Init(HealthBar h, GameObject w)
+    {
+        healthBar = h;
+        world = w;
+    }
     // Start is called before the first frame update
     void Start()
     {
@@ -90,11 +95,9 @@ public class PlayerController : MonoBehaviour
         bounds.Expand(0.1f);
 
         // Loop through all world tilemaps tagged "World"
-        foreach (GameObject obj in GameObject.FindGameObjectsWithTag("World"))
-        {
-            if (!obj.TryGetComponent<Tilemap>(out Tilemap tilemap))
-                continue;
 
+        if (!world.TryGetComponent<Tilemap>(out Tilemap tilemap))
+            return;
             Vector3Int minCell = tilemap.WorldToCell(bounds.min);
             Vector3Int maxCell = tilemap.WorldToCell(bounds.max);
 
@@ -138,7 +141,7 @@ public class PlayerController : MonoBehaviour
                     }
                 }
             }
-        }
+        
     }
 
     private void OnTriggerStay2D(Collider2D other)

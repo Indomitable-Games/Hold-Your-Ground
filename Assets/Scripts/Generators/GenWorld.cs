@@ -14,9 +14,8 @@ using UnityEngine.Tilemaps;
 
 public class GenWorld : MonoBehaviour
 {
-    [Header("World Settings")]
-    public Tilemap world;
-    public int chunkSize;
+    private Tilemap world;
+    private int chunkSize;
 
     private GameObject player;
     private readonly Queue<BoundsInt> last = new();
@@ -134,12 +133,10 @@ public class GenWorld : MonoBehaviour
         }
 
         sw.Stop();
-        UnityEngine.Debug.Log($"[GenChunkHandlerFromCoords] Total time: {sw.ElapsedMilliseconds} ms");
     }
 
     private (BoundsInt bounds, TileBase[] tiles) GenerateChunkData(Vector2Int chunkOffset)
     {
-        var sw = Stopwatch.StartNew();
 
         int originX = chunkOffset.x * chunkSize;
         int originY = chunkOffset.y * chunkSize;
@@ -160,8 +157,6 @@ public class GenWorld : MonoBehaviour
             }
         }
 
-        sw.Stop();
-        UnityEngine.Debug.Log($"Chunk {chunkOffset} generated in {sw.ElapsedMilliseconds} ms");
         return (bounds, tiles);
     }
 }

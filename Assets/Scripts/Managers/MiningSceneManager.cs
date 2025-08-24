@@ -1,12 +1,13 @@
 using Assets.Scripts;
 
+using Unity.Cinemachine;
 using Unity.VisualScripting;
 
 using UnityEngine;
 using UnityEngine.LightTransport;
 using UnityEngine.Tilemaps;
 
-public class MiningInit : SceneInitBase
+public class MiningSceneManager : SceneManagerBase
 {
 
     public GameObject CameraPrefab;
@@ -39,10 +40,10 @@ public class MiningInit : SceneInitBase
 
     public override void PreviewSetup()
     {
-        Init();
+        Init(10);
     }
 
-    public void Init()
+    public void Init(int size)
     {
         ClearPreview();
 
@@ -74,13 +75,16 @@ public class MiningInit : SceneInitBase
 
 
         var x = WorldThread.GetComponent<GenWorld>();
-        x.Init(Tilemap.GetComponent<Tilemap>(), Player, 20);
-        
+        x.Init(Tilemap.GetComponent<Tilemap>(), Player, 20, size);
+        var y = Player.GetComponent<PlayerController>();
+        y.Init(HUD.GetComponentInChildren<HealthBar>(), Tilemap);
+
+        Camera.GetComponentInChildren<CinemachineCamera>().Target.TrackingTarget = Player.transform;
     }
 
     void Start()
     {
-        Init();
+        Init(5);
     }
 
     // Update is called once per frame
