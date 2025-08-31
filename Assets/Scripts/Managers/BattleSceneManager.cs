@@ -6,6 +6,7 @@ using Unity.Cinemachine;
 
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using UnityEngine.UI;
 
 
 public class BattleSceneManager : SceneManagerBase
@@ -14,7 +15,10 @@ public class BattleSceneManager : SceneManagerBase
     public GameObject GridPrefab;
     public GameObject PlayerPrefab;
     public GameObject WorldThreadPrefab;
-    public GameObject EnemyPregab;
+    public GameObject CanvasObjectPrefab;
+    public GameObject RTSControllerPrefab;
+    public Button HudButtonPrefab;
+    public Sprite WallButtonSprite;
 
     public BattleSettings battleSettings;
     public CameraSettings cameraSettings;
@@ -23,6 +27,14 @@ public class BattleSceneManager : SceneManagerBase
     private GameObject Grid;
     private GameObject Player;
     private GameObject WorldThread;
+    private GameObject CanvasObject;
+    private GameObject RTSController;
+
+    public GameObject WallPrefab; // assign in Inspector
+
+
+    public Sprite CaveBackground;
+    public List<Sprite> silohets;
 
     public override void ClearPreview()
     {
@@ -49,24 +61,41 @@ public class BattleSceneManager : SceneManagerBase
         if (GridPrefab == null) Debug.LogError("Canvas Null");
         if (PlayerPrefab == null) Debug.LogError("Ship Null");
         if (WorldThreadPrefab == null) Debug.LogError("Dropship inventroy null");
+        if (CanvasObjectPrefab == null) Debug.LogError("CanvasGroup Null");
+        if (RTSControllerPrefab == null) Debug.LogError("RTSController Null");
 
         Cam = Instantiate(CameraPrefab, transform);
         Grid = Instantiate(GridPrefab, transform);
         Player = Instantiate(PlayerPrefab, transform);
         WorldThread = Instantiate(WorldThreadPrefab, transform);
+        CanvasObject = Instantiate(CanvasObjectPrefab, transform);
+        RTSController = Instantiate(RTSControllerPrefab, transform);
 
         var battleGen = WorldThread.GetComponent<BattleGen>();
         var heights = battleGen.Init(Grid.GetComponentInChildren<Tilemap>(), Player, battleSettings);
+        var tilemap = Grid.GetComponentInChildren<Tilemap>();
+
+        var rts = RTSController.GetComponent<RTSController>();
+        rts.Init(heights.ToArray(), battleSettings, tilemap);
+
+        var hud = CanvasObject.GetComponentInChildren<HUDController>();
+        var canvas = CanvasObject.GetComponentInChildren<Canvas>();
+
+        hud.Init(rts, HudButtonPrefab, WallPrefab, WallButtonSprite, canvas);
+
         cameraSettings.panningSettings.centerPos = heights;
 
+
         // Place player & carve spawn divot
-        var tilemap = Grid.GetComponentInChildren<Tilemap>();
         Vector3Int spawnPos = CreateSpawnArea(tilemap, heights, battleSettings);
 
         Player.transform.position = spawnPos + new Vector3(0.5f, 0.5f, 0); // center on tile
 
+
+        BackgroundController backgroundController = CanvasObject.GetComponentInChildren<BackgroundController>();
+        backgroundController.Init(CaveBackground, silohets, 200, CanvasObject.GetComponentInChildren<Canvas>());
         Cam.GetComponentInChildren<CameraController>()
-            .Init(Cam.GetComponentInChildren<CinemachineCamera>(), cameraSettings);
+            .Init(Cam.GetComponentInChildren<CinemachineCamera>(), cameraSettings, backgroundController);
 
         Player.GetComponent<SpriteRenderer>().sortingOrder = 999;
     }
@@ -81,7 +110,7 @@ public class BattleSceneManager : SceneManagerBase
         int caveHeight = settings.battleGenSettings.caveHeight;
 
         // CONFIGURABLE SETTINGS
-        int baseWidth = 10;   // flat floor width (was 7, now 10)
+        int baseWidth = 22;   // flat floor width (was 7, now 10)
         int rampLength = 4;   // how far ramps extend outward
         int clearHeight = 4;  // how high above to clear for headroom
 
@@ -122,12 +151,9 @@ public class BattleSceneManager : SceneManagerBase
             ClearColumn(x, y);
         }
 
-        return new Vector3Int(0, floorY + 1, 0); // spawn just above center of floor
+        return new Vector3Int(0, floorY + 4, 0); // spawn just above center of floor
     }
-
-
-
-
+    
     void Start()
     {
         Init();

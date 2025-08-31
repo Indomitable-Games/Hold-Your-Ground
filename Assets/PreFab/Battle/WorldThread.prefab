@@ -44,11 +44,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 346a6880deab9e54cbdcce3b0b9595a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  enemy: {fileID: 4703684536318482835, guid: 7fd506a5ac2efad4caeb44a47cf7c6f8, type: 3}
-  world: {fileID: 0}
-  spawnCount: 1000
-  spawnIntervalMin: 2
-  spawnIntervalMax: 5
-  minTileDistance: 10
-  maxTileDistance: 15
-  EnemyChest: {fileID: 0}

@@ -150,7 +150,7 @@ public class BattleGen : MonoBehaviour
                 Vector3 spawnPosition = new Vector3(playerPosition.x + (tileOffset * direction), playerPosition.y, playerPosition.z);
 
                 var enemy = Instantiate(x.enemy, spawnPosition, Quaternion.identity, EnemyContainer.transform);
-                enemy.SetActive(false);
+                enemy.SetActive(true);
             }
         }
     }
