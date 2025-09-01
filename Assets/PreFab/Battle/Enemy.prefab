@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 4511503851680817642}
   - component: {fileID: 4323399188822488387}
   - component: {fileID: 7872081127633814737}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Enemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -134,12 +134,21 @@ MonoBehaviour:
   jumpForce: 5
   attackRange: 1.2
   damage: 10
+  attackSpeed: 2
+  targetLayer:
+    serializedVersion: 2
+    m_Bits: 0
   groundLayer:
     serializedVersion: 2
     m_Bits: 16
   wallLayer:
     serializedVersion: 2
     m_Bits: 16
+  visionHeight: 6
+  visionOffsetY: 0
+  visionWidth: 0.5
+  groundProbeDown: 0.2
+  groundProbeThickness: 0.1
 --- !u!95 &4323399188822488387
 Animator:
   serializedVersion: 7

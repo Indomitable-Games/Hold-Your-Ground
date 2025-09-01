@@ -19,7 +19,7 @@ public class ShipManager : MonoBehaviour
     private float timeOffset;
 
     private GameObject DropShipInvetory;
-    private int shopFactionIndex;   
+    //private int shopFactionIndex;   
 
     private GameObject PlanetSelect;
 
@@ -35,7 +35,7 @@ public class ShipManager : MonoBehaviour
         startPos = rectTransform.anchoredPosition;
         GenerateNewBobHeight();
         timeOffset = Random.Range(0f, Mathf.PI * 2f); // Randomize start phase
-        shopFactionIndex = 0;
+        //shopFactionIndex = 0;
     }
 
     void Update()

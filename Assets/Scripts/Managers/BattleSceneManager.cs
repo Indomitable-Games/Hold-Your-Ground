@@ -8,6 +8,8 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 
+using static HUDController;
+
 
 public class BattleSceneManager : SceneManagerBase
 {
@@ -81,7 +83,27 @@ public class BattleSceneManager : SceneManagerBase
         var hud = CanvasObject.GetComponentInChildren<HUDController>();
         var canvas = CanvasObject.GetComponentInChildren<Canvas>();
 
-        hud.Init(rts, HudButtonPrefab, WallPrefab, WallButtonSprite, canvas);
+
+        // Somewhere in your GameManager
+        hud.Init(
+            rts,
+            defaultButtons: new List<HUDButtonConfig>
+            {
+                new HUDButtonConfig { prefab = HudButtonPrefab, sprite = WallButtonSprite, onClick = () => Debug.Log("Default1") },
+                new HUDButtonConfig { prefab = HudButtonPrefab, sprite = WallButtonSprite, onClick = () => Debug.Log("Default2") },
+                new HUDButtonConfig { prefab = HudButtonPrefab, sprite = WallButtonSprite, onClick = () => Debug.Log("Default3") },
+                new HUDButtonConfig { prefab = HudButtonPrefab, sprite = WallButtonSprite, onClick = () => Debug.Log("Default4") },
+            },
+            minerButtons: new List<HUDButtonConfig>
+            {
+                new HUDButtonConfig { prefab = HudButtonPrefab, sprite = WallButtonSprite, color = Color.red, onClick = () => rts.EnterBuildMode(WallPrefab) },
+                new HUDButtonConfig { prefab = HudButtonPrefab, sprite = WallButtonSprite, color = Color.green, onClick = () => Debug.Log("Miner Green") },
+                new HUDButtonConfig { prefab = HudButtonPrefab, sprite = WallButtonSprite, color = Color.blue, onClick = () => Debug.Log("Miner Blue") },
+            },
+            .25f,
+            canvas
+        );
+
 
         cameraSettings.panningSettings.centerPos = heights;
 
@@ -93,7 +115,7 @@ public class BattleSceneManager : SceneManagerBase
 
 
         BackgroundController backgroundController = CanvasObject.GetComponentInChildren<BackgroundController>();
-        backgroundController.Init(CaveBackground, silohets, 200, CanvasObject.GetComponentInChildren<Canvas>());
+        backgroundController.Init(CaveBackground, silohets, canvas);
         Cam.GetComponentInChildren<CameraController>()
             .Init(Cam.GetComponentInChildren<CinemachineCamera>(), cameraSettings, backgroundController);
 
@@ -153,7 +175,7 @@ public class BattleSceneManager : SceneManagerBase
 
         return new Vector3Int(0, floorY + 4, 0); // spawn just above center of floor
     }
-    
+
     void Start()
     {
         Init();

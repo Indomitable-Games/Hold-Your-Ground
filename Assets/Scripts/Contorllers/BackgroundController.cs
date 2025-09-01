@@ -11,8 +11,6 @@ public class BackgroundController : MonoBehaviour
 {
     // --- Background ---
     private Transform background;
-    private float caveWidth;
-    [SerializeField] private float backgroundPanMultiplier = 200f; // MUCH stronger parallax
 
     // Add these serialized fields at the top of CameraController
     private float backgroundBaseScale = 3.5f; // scale of background sprite
@@ -38,11 +36,9 @@ public class BackgroundController : MonoBehaviour
     public void Init(
         Sprite backgroundSprite,
         List<Sprite> stalagmiteSprites,
-        float caveWidth,
         Canvas canvas
     )
     {
-        this.caveWidth = caveWidth;
         this.stalagmiteSprites = stalagmiteSprites;
         this.uiCanvas = canvas;
 

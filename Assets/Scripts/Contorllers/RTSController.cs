@@ -15,6 +15,9 @@ public class RTSController : MonoBehaviour
     private BattleSettings battleSettings;
     private Tilemap tilemap;
 
+    public event System.Action<MinerController> OnUnitSelected;
+
+
     public void Init(int[] caveHeights, BattleSettings settings, Tilemap tilemapRef)
     {
         heights = caveHeights;
@@ -172,46 +175,23 @@ public class RTSController : MonoBehaviour
     }
 
 
-    void HandleSelection()
-    {
-        if (Input.GetMouseButtonDown(0))
-        {
-            Vector3 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-            worldPos.z = 0f;
-
-            Collider2D hit = Physics2D.OverlapPoint(worldPos, unitLayer);
-            if (hit != null)
-            {
-                MinerController unit = hit.GetComponent<MinerController>();
-                if (unit != null)
-                {
-                    ClearSelection();
-                    selectedUnits.Add(unit);
-                    unit.SetSelected(true);
-                }
-            }
-            else
-            {
-                ClearSelection();
-            }
-        }
-    }
-
     void HandleMovement()
     {
-        if (Input.GetMouseButtonDown(1) && selectedUnits.Count > 0)
+        if (Input.GetMouseButtonDown(1) && selectedUnits.Count > 0) // Right click
         {
             Vector3 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-            worldPos.z = 0f;
-
+            worldPos.z = 0f; Debug.Log($"Right click at world position: {worldPos}"); // Check if we clicked an enemy
             Collider2D enemyHit = Physics2D.OverlapPoint(worldPos, LayerMask.GetMask("Enemy"));
             if (enemyHit != null)
             {
+                Debug.Log($"Enemy clicked: {enemyHit.name}");
                 foreach (var unit in selectedUnits)
+                {
                     unit.SetTarget(enemyHit.gameObject);
+                }
             }
             else
-            {
+            { // No enemy, treat as movement command
                 foreach (var unit in selectedUnits)
                 {
                     Vector3 targetPos = new Vector3(worldPos.x, unit.transform.position.y, unit.transform.position.z);
@@ -226,5 +206,34 @@ public class RTSController : MonoBehaviour
         foreach (var unit in selectedUnits)
             unit.SetSelected(false);
         selectedUnits.Clear();
+
+        OnUnitSelected?.Invoke(null); // notify HUD: no unit selected
     }
+
+    void HandleSelection()
+    {
+        if (Input.GetMouseButtonDown(0)) // Left click
+        {
+            Vector3 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            worldPos.z = 0f;
+            Collider2D hit = Physics2D.OverlapPoint(worldPos, unitLayer);
+
+            if (hit != null)
+            {
+                MinerController unit = hit.GetComponent<MinerController>();
+                if (unit != null)
+                {
+                    ClearSelection();
+                    selectedUnits.Add(unit);
+                    unit.SetSelected(true);
+                    OnUnitSelected?.Invoke(unit); // notify HUD: miner selected
+                }
+            }
+            else
+            {
+                ClearSelection(); // triggers event with null
+            }
+        }
+    }
+
 }
