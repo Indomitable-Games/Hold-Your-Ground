@@ -29,6 +29,11 @@ public class MinerController : MonoBehaviour
     private bool isShooting = false;
 
 
+    private bool isBuilding = false;
+    private GameObject buildPrefab;
+    private Vector3 buildLocation;
+
+
     private Rigidbody2D rb;
     private Collider2D col;
     private bool isGrounded;
@@ -49,15 +54,28 @@ public class MinerController : MonoBehaviour
     {
         CheckGrounded();
 
-        if (currentTarget != null)
+        if (isBuilding)
         {
-            HandleCombat();
+            // close enough to build?
+            if (!hasTarget && Vector3.Distance(transform.position, buildLocation) < 0.2f)
+            {
+                Debug.Log("SHOULD BE IN RANGE TO BUILD");
+                Instantiate(buildPrefab, buildLocation, Quaternion.identity);
+                isBuilding = false;
+            }
+            else
+            {
+                HandleMovement();
+            }
+            return;
         }
-        else
-        {
-            HandleMovement();
-        }
+
+        // Existing combat / movement logic
+        if (currentTarget != null) HandleCombat();
+        else HandleMovement();
     }
+
+
 
     private void HandleCombat()
     {
@@ -198,6 +216,18 @@ public class MinerController : MonoBehaviour
         targetPosition = position;
         hasTarget = true;
     }
+
+    public void StartBuilding(GameObject prefab, Vector3 location)
+    {
+        Debug.Log("Building");
+        buildPrefab = prefab;
+        buildLocation = location;
+        isBuilding = true;
+
+        // Move miner to build spot
+        MoveTo(location);
+    }
+
 
     public void EquipPistol() => animator.SetTrigger("equipPistol");
     public void Shoot() => animator.SetTrigger("shoot");

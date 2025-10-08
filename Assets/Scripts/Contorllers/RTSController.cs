@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.Tilemaps;
+using UnityEngine.EventSystems; // ⬅️ needed for UI check
 
 public class RTSController : MonoBehaviour
 {
@@ -17,6 +18,8 @@ public class RTSController : MonoBehaviour
 
     public event System.Action<MinerController> OnUnitSelected;
 
+    // Track last notified unit (null = default buttons)
+    private MinerController lastSelectedUnit = null;
 
     public void Init(int[] caveHeights, BattleSettings settings, Tilemap tilemapRef)
     {
@@ -40,47 +43,9 @@ public class RTSController : MonoBehaviour
     {
         isBuilding = true;
         buildPrefab = prefab;
-        ClearSelection();
+        //ClearSelection();
 
-        // Create ghost object
         ghostObject = Instantiate(buildPrefab);
-    }
-
-    void HandleBuildMode()
-    {
-        Vector3 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        worldPos.z = 0f;
-
-        // Find placement position
-        Vector3 placeWorld;
-        bool canBuild = false;
-        if (FindGroundPlacement(worldPos, out placeWorld, out canBuild))
-        {
-            if (ghostObject != null)
-            {
-                ghostObject.transform.position = placeWorld;
-                // Update ghost color depending on build validity
-                SetGhostAppearance(ghostObject, canBuild);
-            }
-        }
-
-        // Left click = confirm placement only if valid
-        if (Input.GetMouseButtonDown(0) && ghostObject != null && canBuild)
-        {
-            Instantiate(buildPrefab, ghostObject.transform.position, Quaternion.identity);
-            Destroy(ghostObject);
-            ghostObject = null;
-            isBuilding = false;
-        }
-
-        // Right click = cancel
-        if (Input.GetMouseButtonDown(1))
-        {
-            if (ghostObject != null)
-                Destroy(ghostObject);
-            ghostObject = null;
-            isBuilding = false;
-        }
     }
 
     bool FindGroundPlacement(Vector3 worldPos, out Vector3 placeWorld, out bool canBuild)
@@ -175,23 +140,65 @@ public class RTSController : MonoBehaviour
     }
 
 
+    void HandleBuildMode()
+    {
+        Vector3 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        worldPos.z = 0f;
+
+        Vector3 placeWorld;
+        bool canBuild = false;
+        if (FindGroundPlacement(worldPos, out placeWorld, out canBuild))
+        {
+            if (ghostObject != null)
+            {
+                ghostObject.transform.position = placeWorld;
+                SetGhostAppearance(ghostObject, canBuild);
+            }
+        }
+
+        if (Input.GetMouseButtonDown(0) && ghostObject != null && canBuild)
+        {
+            // pick a miner to build
+            if (selectedUnits.Count > 0)
+            {
+                Debug.Log("miner Found, Sending build command");
+
+                MinerController builder = selectedUnits[0];
+                builder.StartBuilding(buildPrefab, ghostObject.transform.position);
+            }
+
+            Destroy(ghostObject);
+            ghostObject = null;
+            isBuilding = false;
+        }
+
+
+        if (Input.GetMouseButtonDown(1))
+        {
+            if (ghostObject != null)
+                Destroy(ghostObject);
+            ghostObject = null;
+            isBuilding = false;
+        }
+    }
+
+    // ... (FindGroundPlacement and SetGhostAppearance unchanged) ...
+
     void HandleMovement()
     {
-        if (Input.GetMouseButtonDown(1) && selectedUnits.Count > 0) // Right click
+        if (Input.GetMouseButtonDown(1) && selectedUnits.Count > 0)
         {
             Vector3 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-            worldPos.z = 0f; Debug.Log($"Right click at world position: {worldPos}"); // Check if we clicked an enemy
+            worldPos.z = 0f;
+
             Collider2D enemyHit = Physics2D.OverlapPoint(worldPos, LayerMask.GetMask("Enemy"));
             if (enemyHit != null)
             {
-                Debug.Log($"Enemy clicked: {enemyHit.name}");
                 foreach (var unit in selectedUnits)
-                {
                     unit.SetTarget(enemyHit.gameObject);
-                }
             }
             else
-            { // No enemy, treat as movement command
+            {
                 foreach (var unit in selectedUnits)
                 {
                     Vector3 targetPos = new Vector3(worldPos.x, unit.transform.position.y, unit.transform.position.z);
@@ -201,18 +208,26 @@ public class RTSController : MonoBehaviour
         }
     }
 
-    void ClearSelection()
+    void ClearSelection(bool notify = true)
     {
         foreach (var unit in selectedUnits)
             unit.SetSelected(false);
         selectedUnits.Clear();
 
-        OnUnitSelected?.Invoke(null); // notify HUD: no unit selected
+        if (notify && lastSelectedUnit != null)
+        {
+            lastSelectedUnit = null;
+            OnUnitSelected?.Invoke(null);
+        }
     }
 
     void HandleSelection()
     {
-        if (Input.GetMouseButtonDown(0)) // Left click
+        // Don’t clear selection if clicking UI
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            return;
+
+        if (Input.GetMouseButtonDown(0))
         {
             Vector3 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
             worldPos.z = 0f;
@@ -220,20 +235,20 @@ public class RTSController : MonoBehaviour
 
             if (hit != null)
             {
-                MinerController unit = hit.GetComponent<MinerController>();
-                if (unit != null)
+                var unit = hit.GetComponent<MinerController>();
+                if (unit != null && unit != lastSelectedUnit)
                 {
-                    ClearSelection();
+                    ClearSelection(notify: false);
                     selectedUnits.Add(unit);
                     unit.SetSelected(true);
-                    OnUnitSelected?.Invoke(unit); // notify HUD: miner selected
+                    lastSelectedUnit = unit;
+                    OnUnitSelected?.Invoke(unit);
                 }
             }
             else
             {
-                ClearSelection(); // triggers event with null
+                ClearSelection(); // only fires if state changes
             }
         }
     }
-
 }

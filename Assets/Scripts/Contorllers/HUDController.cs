@@ -1,112 +1,135 @@
-﻿using UnityEngine;
+﻿// HUDController.cs
+using UnityEngine;
 using UnityEngine.UI;
-using System.Collections.Generic;
 using System.Collections;
+using System.Collections.Generic;
+
+[System.Serializable]
+public class HUDButtonConfig
+{
+    public Button prefab;
+    public Sprite sprite;
+    public Color color = Color.white;
+    public System.Action onClick;
+}
 
 public class HUDController : MonoBehaviour
 {
     private RTSController rts;
-    private GameObject buttonContainer;
-    private List<Button> currentButtons = new List<Button>();
+    private RectTransform containerRect;
+    private HorizontalLayoutGroup layout;
+    private ContentSizeFitter fitter;
+    private Canvas canvas;
 
-    private float moveDuration;
+    private readonly List<Button> currentButtons = new List<Button>();
+    private Coroutine swapRoutine;
 
-    [System.Serializable]
-    public class HUDButtonConfig
+    private float moveDuration = 0.25f;
+
+    public void Init(
+        RTSController rtsController,
+        List<HUDButtonConfig> defaultButtons,
+        List<HUDButtonConfig> minerButtons,
+        Canvas canvas)
     {
-        public Button prefab;
-        public Sprite sprite;
-        public Color color = Color.white;
-        public System.Action onClick;
-    }
-
-
-    public void Init(RTSController rtsController,
-                     List<HUDButtonConfig> defaultButtons,
-                     List<HUDButtonConfig> minerButtons,
-                     float animationSettings,
-                     Canvas canvas)
-    {
-        moveDuration = animationSettings;
+        this.canvas = canvas;
         rts = rtsController;
-        rts.OnUnitSelected += (unit) =>
-        {
-            if (unit != null)
-                StartCoroutine(SwapButtons(minerButtons));
-            else
-                StartCoroutine(SwapButtons(defaultButtons));
-        };
 
-        // Create container
-        buttonContainer = new GameObject("HUDButtons");
-        RectTransform containerRect = buttonContainer.AddComponent<RectTransform>();
-        buttonContainer.transform.SetParent(canvas.transform);
+        // Container
+        var go = new GameObject("HUDButtons");
+        containerRect = go.AddComponent<RectTransform>();
+        go.transform.SetParent(canvas.transform, false);
 
-        // Anchor bottom center
+        // Anchor doesn't really matter now
         containerRect.anchorMin = new Vector2(0.5f, 0f);
         containerRect.anchorMax = new Vector2(0.5f, 0f);
         containerRect.pivot = new Vector2(0.5f, 0f);
         containerRect.anchoredPosition = new Vector2(0f, 50f);
 
-        // Layout group
-        var layout = buttonContainer.AddComponent<HorizontalLayoutGroup>();
+        layout = go.AddComponent<HorizontalLayoutGroup>();
         layout.childAlignment = TextAnchor.LowerCenter;
         layout.spacing = 20f;
-        layout.childControlHeight = false;
         layout.childControlWidth = false;
+        layout.childControlHeight = false;
         layout.childForceExpandWidth = false;
         layout.childForceExpandHeight = false;
 
-        var fitter = buttonContainer.AddComponent<ContentSizeFitter>();
+        fitter = go.AddComponent<ContentSizeFitter>();
         fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        // Spawn default buttons
-        StartCoroutine(SwapButtons(defaultButtons, instant: true));
+        // Subscribe AFTER init
+        rts.OnUnitSelected += (unit) =>
+        {
+            SwapTo(unit != null ? minerButtons : defaultButtons);
+        };
+
+        // Initial set
+        SwapTo(defaultButtons, instant: true);
     }
 
-    private IEnumerator SwapButtons(List<HUDButtonConfig> newConfigs, bool instant = false)
+    private void SwapTo(List<HUDButtonConfig> newConfigs, bool instant = false)
     {
-        // Animate out old
+        if (swapRoutine != null) StopCoroutine(swapRoutine);
+        swapRoutine = StartCoroutine(SwapButtonsRoutine(newConfigs, instant));
+    }
+
+    private IEnumerator SwapButtonsRoutine(List<HUDButtonConfig> newConfigs, bool instant)
+    {
+        // --- Animate OUT old ---
         if (currentButtons.Count > 0)
         {
-            Vector3 centerPos = buttonContainer.GetComponent<RectTransform>().anchoredPosition;
-            float t = 0f;
-            List<Vector3> startPos = new List<Vector3>();
-            foreach (var b in currentButtons)
-                startPos.Add(b.GetComponent<RectTransform>().anchoredPosition);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(containerRect);
 
-            while (t < moveDuration && !instant)
+            // Capture start world positions
+            var start = new List<Vector3>(currentButtons.Count);
+            foreach (var b in currentButtons)
+                start.Add(b.transform.position);
+
+            // Bottom center in screen space → canvas local space
+            Vector2 screenPos = new Vector2(Screen.width / 2f, 0f);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                canvas.transform as RectTransform,
+                screenPos,
+                canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera,
+                out Vector2 bottomCenterLocal);
+
+            if (!instant)
             {
-                t += Time.deltaTime;
-                float lerp = t / moveDuration;
-                for (int i = 0; i < currentButtons.Count; i++)
+                float t = 0f;
+                while (t < moveDuration)
                 {
-                    if (currentButtons[i] != null)
+                    t += Time.deltaTime;
+                    float k = t / moveDuration;
+                    for (int i = 0; i < currentButtons.Count; i++)
                     {
                         RectTransform rt = currentButtons[i].GetComponent<RectTransform>();
-                        rt.anchoredPosition = Vector3.Lerp(startPos[i], Vector3.zero, lerp);
+                        Vector3 worldTarget = canvas.transform.TransformPoint(bottomCenterLocal);
+                        rt.position = Vector3.Lerp(start[i], worldTarget, k);
+                        rt.localScale = Vector3.Lerp(Vector3.one, Vector3.zero, k);
                     }
+                    yield return null;
                 }
-                yield return null;
             }
 
-            // Destroy old buttons
             foreach (var b in currentButtons)
-                if (b != null) Destroy(b.gameObject);
+                if (b) Destroy(b.gameObject);
             currentButtons.Clear();
         }
 
         yield return null;
 
-        // Create new
+        // --- Create IN new ---
+        layout.enabled = true;
+
         foreach (var cfg in newConfigs)
         {
-            Button btn = Instantiate(cfg.prefab, buttonContainer.transform);
-            Image img = btn.GetComponent<Image>();
-            if (img != null)
+            var btn = Instantiate(cfg.prefab, containerRect);
+            var img = btn.GetComponent<Image>();
+            if (img)
             {
                 img.sprite = cfg.sprite;
                 img.color = cfg.color;
+                img.type = Image.Type.Sliced;
             }
 
             btn.onClick.RemoveAllListeners();
@@ -114,28 +137,57 @@ public class HUDController : MonoBehaviour
                 btn.onClick.AddListener(() => cfg.onClick.Invoke());
 
             currentButtons.Add(btn);
-
-            // Start in center
-            RectTransform rt = btn.GetComponent<RectTransform>();
-            rt.anchoredPosition = Vector3.zero;
         }
 
-        // Animate outwards
-        float t2 = 0f;
-        List<Vector3> targetPos = new List<Vector3>();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(containerRect);
+
+        // Record target world positions
+        var target = new List<Vector3>(currentButtons.Count);
         foreach (var b in currentButtons)
-            targetPos.Add(b.GetComponent<RectTransform>().anchoredPosition);
+            target.Add(b.transform.position);
 
-        while (t2 < moveDuration && !instant)
+        layout.enabled = false;
+
+        // Start all at bottom center
+        Vector2 screenPos2 = new Vector2(Screen.width / 2f, 0f);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            canvas.transform as RectTransform,
+            screenPos2,
+            canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera,
+            out Vector2 bottomCenterLocal2);
+        Vector3 worldStart = canvas.transform.TransformPoint(bottomCenterLocal2);
+
+        foreach (var b in currentButtons)
         {
-            t2 += Time.deltaTime;
-            float lerp = t2 / moveDuration;
-            for (int i = 0; i < currentButtons.Count; i++)
-            {
-                RectTransform rt = currentButtons[i].GetComponent<RectTransform>();
-                rt.anchoredPosition = Vector3.Lerp(Vector3.zero, targetPos[i], lerp);
-            }
-            yield return null;
+            b.transform.position = worldStart;
+            b.transform.localScale = Vector3.zero;
         }
+
+        if (!instant)
+        {
+            float t = 0f;
+            while (t < moveDuration)
+            {
+                t += Time.deltaTime;
+                float k = t / moveDuration;
+                for (int i = 0; i < currentButtons.Count; i++)
+                {
+                    RectTransform rt = currentButtons[i].GetComponent<RectTransform>();
+                    rt.position = Vector3.Lerp(worldStart, target[i], k);
+                    rt.localScale = Vector3.Lerp(Vector3.zero, Vector3.one, k);
+                }
+                yield return null;
+            }
+        }
+
+        layout.enabled = true;
+        foreach (var b in currentButtons)
+        {
+            var rt = b.GetComponent<RectTransform>();
+            rt.localScale = Vector3.one;
+        }
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(containerRect);
+        swapRoutine = null;
     }
 }

@@ -100,7 +100,6 @@ public class BattleSceneManager : SceneManagerBase
                 new HUDButtonConfig { prefab = HudButtonPrefab, sprite = WallButtonSprite, color = Color.green, onClick = () => Debug.Log("Miner Green") },
                 new HUDButtonConfig { prefab = HudButtonPrefab, sprite = WallButtonSprite, color = Color.blue, onClick = () => Debug.Log("Miner Blue") },
             },
-            .25f,
             canvas
         );
 
