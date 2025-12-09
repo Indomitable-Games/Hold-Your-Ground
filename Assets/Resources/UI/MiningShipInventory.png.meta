@@ -186,7 +186,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      MiningShipInventory_0: 4485909001985263414
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

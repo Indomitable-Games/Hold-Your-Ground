@@ -42,6 +42,7 @@ public class CameraController : MonoBehaviour
 
     private BackgroundController _backgroundController;
 
+    private int CaveHeight = 12;
 
     public void Init(
         CinemachineCamera virtualCamera,

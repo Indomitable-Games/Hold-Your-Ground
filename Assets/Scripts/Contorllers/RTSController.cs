@@ -201,6 +201,7 @@ public class RTSController : MonoBehaviour
             {
                 foreach (var unit in selectedUnits)
                 {
+                    Debug.Log("move called");
                     Vector3 targetPos = new Vector3(worldPos.x, unit.transform.position.y, unit.transform.position.z);
                     unit.MoveTo(targetPos);
                 }

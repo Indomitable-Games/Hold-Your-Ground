@@ -21,6 +21,8 @@ public class MinerController : MonoBehaviour
     [Header("Animator")]
     public Animator animator;
     public string velocityParam = "velocity"; // float parameter in Animator
+    private bool isUnequipping = false;
+
 
     [Header("Combat")]
     public GameObject currentTarget;
@@ -37,6 +39,9 @@ public class MinerController : MonoBehaviour
     private Rigidbody2D rb;
     private Collider2D col;
     private bool isGrounded;
+
+    private int facingDirection = 1;
+
 
     private void Start()
     {
@@ -89,6 +94,7 @@ public class MinerController : MonoBehaviour
         {
             hasTarget = true;
             targetPosition = new Vector3(currentTarget.transform.position.x - Mathf.Sign(distanceX) * attackRange, transform.position.y, 0);
+            
             HandleMovement(); // reuse movement & jump logic
             isEquipped = false;
             isShooting = false;
@@ -110,7 +116,6 @@ public class MinerController : MonoBehaviour
             // Shoot if equipped
             if (isEquipped && !isShooting)
             {
-                Shoot();
                 isShooting = true;
                 Debug.Log($"{name}: Shooting at {currentTarget.name}");
             }
@@ -121,17 +126,19 @@ public class MinerController : MonoBehaviour
             transform.localScale = new Vector3(Mathf.Sign(distanceX) * Mathf.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
     }
 
-    public void SetTarget(GameObject target)
-    {
-        currentTarget = target;
-        hasTarget = true;
-        isEquipped = false;
-        isShooting = false;
-    }
 
 
+    #region Movement
     private void HandleMovement()
     {
+        if (isUnequipping)
+        {
+            animator.SetFloat(velocityParam, 0f);
+            return;
+        }
+
+        if (isEquipped)
+            UnEquipPistol();
         if (!hasTarget)
         {
             animator.SetFloat(velocityParam, 0f);
@@ -202,8 +209,14 @@ public class MinerController : MonoBehaviour
 
         isGrounded = hit.collider != null;
     }
+    #endregion
 
+    #region RTS Functions
 
+    /// <summary>
+    /// let the unit know its been selected (for highlighting)
+    /// </summary>
+    /// <param name="selected"></param>
     public void SetSelected(bool selected)
     {
         isSelected = selected;
@@ -213,6 +226,7 @@ public class MinerController : MonoBehaviour
 
     public void MoveTo(Vector3 position)
     {
+        currentTarget = null;
         targetPosition = position;
         hasTarget = true;
     }
@@ -227,8 +241,39 @@ public class MinerController : MonoBehaviour
         // Move miner to build spot
         MoveTo(location);
     }
+    public void SetTarget(GameObject target)
+    {
+        currentTarget = target;
+        hasTarget = true;
+    }
+    #endregion
+
+    int equipCnt = 0;
+
+    private void EquipPistol()
+    {
+        equipCnt = 0;
+        isEquipped = true;
+        animator.SetTrigger("equipPistol");
+    }
+
+    private void UnEquipPistol()
+    {
+        equipCnt = 0;
+        isUnequipping = true;
+        isEquipped = false;
+        isShooting = false;
+        animator.SetTrigger("UnEquipPistol");
+    }
 
 
-    public void EquipPistol() => animator.SetTrigger("equipPistol");
-    public void Shoot() => animator.SetTrigger("shoot");
+    public void OnEquipAnimationFinsihed()
+    {
+        Debug.Log("test");
+        equipCnt ++;
+        if(equipCnt >= 2)
+            isUnequipping = false;
+    }
+
+
 }

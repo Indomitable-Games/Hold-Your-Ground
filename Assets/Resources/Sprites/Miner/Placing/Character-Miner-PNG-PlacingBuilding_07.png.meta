@@ -186,7 +186,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Character-Miner-PNG-PlacingBuilding_07_0: 1285650166391561281
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

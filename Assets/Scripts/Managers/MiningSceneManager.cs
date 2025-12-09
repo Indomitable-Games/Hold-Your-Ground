@@ -1,10 +1,8 @@
 using Assets.Scripts;
 
 using Unity.Cinemachine;
-using Unity.VisualScripting;
 
 using UnityEngine;
-using UnityEngine.LightTransport;
 using UnityEngine.Tilemaps;
 
 public class MiningSceneManager : SceneManagerBase

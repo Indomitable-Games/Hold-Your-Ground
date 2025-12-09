@@ -186,7 +186,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      CaveBackground_0: -8215885361158396507
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

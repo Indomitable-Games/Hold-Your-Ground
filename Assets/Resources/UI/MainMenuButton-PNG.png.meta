@@ -186,7 +186,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      MainMenuButton-PNG_0: 7866765527154484217
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
