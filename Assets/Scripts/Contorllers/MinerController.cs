@@ -40,8 +40,6 @@ public class MinerController : MonoBehaviour
     private Collider2D col;
     private bool isGrounded;
 
-    private int facingDirection = 1;
-
 
     private void Start()
     {

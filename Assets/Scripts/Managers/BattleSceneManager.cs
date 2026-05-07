@@ -1,5 +1,5 @@
 using Assets.Scripts;
-
+using Assets.Scripts.Objects;
 using System.Collections.Generic;
 
 using Unity.Cinemachine;
@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 
-using static HUDController;
+using static BattleHUDController;
 
 
 public class BattleSceneManager : SceneManagerBase
@@ -75,12 +75,12 @@ public class BattleSceneManager : SceneManagerBase
 
         var battleGen = WorldThread.GetComponent<BattleGen>();
         var heights = battleGen.Init(Grid.GetComponentInChildren<Tilemap>(), Player, battleSettings);
-        var tilemap = Grid.GetComponentInChildren<Tilemap>();
+        var tileMap = Grid.GetComponentInChildren<Tilemap>();
 
         var rts = RTSController.GetComponent<RTSController>();
-        rts.Init(heights.ToArray(), battleSettings, tilemap);
+        rts.Init(heights.ToArray(), battleSettings, tileMap);
 
-        var hud = CanvasObject.GetComponentInChildren<HUDController>();
+        var hud = CanvasObject.GetComponentInChildren<BattleHUDController>();
         var canvas = CanvasObject.GetComponentInChildren<Canvas>();
 
 
@@ -108,7 +108,7 @@ public class BattleSceneManager : SceneManagerBase
 
 
         // Place player & carve spawn divot
-        Vector3Int spawnPos = CreateSpawnArea(tilemap, heights, battleSettings);
+        Vector3Int spawnPos = CreateSpawnArea(tileMap, heights, battleSettings);
 
         Player.transform.position = spawnPos + new Vector3(0.5f, 0.5f, 0); // center on tile
 

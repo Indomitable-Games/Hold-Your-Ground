@@ -12,7 +12,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float moveSpeed = 5f;
     //[SerializeField] private float sprintMultiplier = 1.5f;
 
-    public HealthBar healthBar;
 
     private Rigidbody2D rb;
     private PlayerInputHandler inputHandler;
@@ -29,9 +28,8 @@ public class PlayerController : MonoBehaviour
         //collider2D = GetComponent<Collider2D>();
         moveSpeed = Globals.Player.Speed;
     }
-    public void Init(HealthBar h, GameObject w)
+    public void Init(GameObject w)
     {
-        healthBar = h;
         world = w;
     }
     // Start is called before the first frame update
@@ -39,7 +37,7 @@ public class PlayerController : MonoBehaviour
     {
         inputHandler = PlayerInputHandler.Instance;
 
-        healthBar.SetMaxHealth(Globals.Player.Fuel);
+        //healthBar.SetMaxResource(Globals.Player.Fuel);
     }
 
     // Update is called once per frame
@@ -72,7 +70,6 @@ public class PlayerController : MonoBehaviour
         //animator.SetFloat("Horizontal", velocity.x);
         //animator.SetFloat("Vertical", velocity.y);
         //animator.SetFloat("Speed", velocity.sqrMagnitude);
-        healthBar.SetHealth(healthBar.GetHealth() - 1);
         CheckForTilesUnderPlayer();
 
     }

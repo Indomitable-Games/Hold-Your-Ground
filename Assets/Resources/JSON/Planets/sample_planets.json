@@ -16,7 +16,7 @@
         },
         {
           "resourceName": "Copper",
-          "spawnChance": 0.2
+          "spawnChance": 0.8
         }
       ],
       "seed": 42,
