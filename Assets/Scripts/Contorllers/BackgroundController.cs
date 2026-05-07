@@ -9,7 +9,7 @@ using static UnityEditor.SceneView;
 
 public class BackgroundController : MonoBehaviour
 {
-
+    // --- Background ---
     private Transform background;
 
     // Add these serialized fields at the top of CameraController
