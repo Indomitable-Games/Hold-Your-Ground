@@ -1,0 +1,23 @@
+{
+    "name": "HoldYourGround.Menu",
+    "rootNamespace": "HoldYourGround.Menu",
+    "references": [
+        "HoldYourGround.Content",
+        "HoldYourGround.Items",
+        "HoldYourGround.Core",
+        "HoldYourGround.Shared",
+        "UnityEngine.UI",
+        "Unity.InputSystem",
+        "Unity.Cinemachine",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

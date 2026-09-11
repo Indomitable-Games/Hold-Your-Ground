@@ -1,0 +1,54 @@
+[
+  {
+    "id": "engineers",
+    "name": "Engineers",
+    "description": "Drills, generators and everything that keeps the ship running.",
+    "icon": "icon_engineers",
+    "research": [
+      {
+        "id": "drill_tech_1",
+        "name": "Deep Mining",
+        "description": "Unlock advanced mining tech.",
+        "cost": {
+          "iron": 100,
+          "gold": 50
+        },
+        "parents": [],
+        "children": [
+          "power_tech_1"
+        ]
+      },
+      {
+        "id": "power_tech_1",
+        "name": "Power Systems",
+        "description": "Generate electricity on board.",
+        "cost": {
+          "iron": 150,
+          "coal": 75
+        },
+        "parents": [
+          "drill_tech_1"
+        ],
+        "children": []
+      }
+    ]
+  },
+  {
+    "id": "military",
+    "name": "Military",
+    "description": "Defenses and the crew that mans them.",
+    "icon": "icon_military",
+    "research": [
+      {
+        "id": "barracks_tech",
+        "name": "Barracks",
+        "description": "House and train crew.",
+        "cost": {
+          "stone": 100
+        },
+        "parents": [],
+        "children": []
+      }
+    ]
+  }
+]

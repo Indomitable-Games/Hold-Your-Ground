@@ -1,0 +1,30 @@
+[
+  {
+    "id": "cave_ambush",
+    "name": "Cave Ambush",
+    "cave": {
+      "width": 500,
+      "height": 100,
+      "caveHeight": 15,
+      "octaves": 50,
+      "minFrequency": 0.2,
+      "maxFrequency": 1.0,
+      "minAmplitude": 0,
+      "maxAmplitude": 4,
+      "period": 0.1
+    },
+    "spawnArea": {
+      "floorWidth": 22,
+      "rampLength": 4,
+      "clearHeight": 4
+    },
+    "waves": [
+      {
+        "enemy": "zombie",
+        "count": 5,
+        "minDistance": 91,
+        "maxDistance": 119
+      }
+    ]
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "stone_drill",
+    "name": "Stone Drill",
+    "description": "Basic mining drill for extracting ores.",
+    "cost": {
+      "stone": 20,
+      "iron": 10
+    },
+    "size": {
+      "width": 2,
+      "height": 2
+    },
+    "faction": "engineers",
+    "research": "drill_tech_1",
+    "behaviours": []
+  },
+  {
+    "id": "coal_generator",
+    "name": "Coal Generator",
+    "description": "Generates electricity from coal.",
+    "cost": {
+      "coal": 15,
+      "iron": 25
+    },
+    "size": {
+      "width": 3,
+      "height": 2
+    },
+    "faction": "engineers",
+    "research": "power_tech_1",
+    "behaviours": []
+  },
+  {
+    "id": "barracks",
+    "name": "Barracks",
+    "description": "Trains and houses crew.",
+    "cost": {
+      "stone": 30,
+      "iron": 20
+    },
+    "size": {
+      "width": 4,
+      "height": 3
+    },
+    "faction": "military",
+    "research": "barracks_tech",
+    "behaviours": []
+  }
+]

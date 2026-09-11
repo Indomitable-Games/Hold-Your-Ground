@@ -1,0 +1,53 @@
+[
+  {
+    "id": "sample_planet",
+    "name": "Sample Planet",
+    "description": "A rocky world with iron, gold and copper veins.",
+    "seed": 42,
+    "baseRock": "stone",
+    "ores": [
+      {
+        "resource": "iron",
+        "spawnChance": 0.5
+      },
+      {
+        "resource": "gold",
+        "spawnChance": 0.3
+      },
+      {
+        "resource": "copper",
+        "spawnChance": 0.8
+      }
+    ],
+    "veinHeight": 0.65,
+    "noise": {
+      "frequency": 0.015,
+      "noiseType": "OpenSimplex2",
+      "fractalType": "FBm",
+      "octaves": 5,
+      "lacunarity": 2.0,
+      "gain": 0.5,
+      "weightedStrength": 0.8,
+      "pingPongStrength": 1.5,
+      "cellularDistanceFunction": "Euclidean",
+      "cellularReturnType": "CellValue",
+      "cellularJitter": 0.45,
+      "domainWarpType": "OpenSimplex2",
+      "domainWarpAmp": 20.0
+    },
+    "battles": [
+      {
+        "depth": -10000,
+        "battle": "cave_ambush"
+      },
+      {
+        "depth": -20000,
+        "battle": "cave_ambush"
+      },
+      {
+        "depth": -30000,
+        "battle": "cave_ambush"
+      }
+    ]
+  }
+]

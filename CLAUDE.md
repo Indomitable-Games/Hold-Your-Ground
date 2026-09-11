@@ -48,21 +48,22 @@ Assets/
       Mining/               phase 2 — drill ship, chunked world generation, mining HUD
       Battle/               phase 3 — cave generation, RTS (selection, build placement, miner units), enemies, health/damage
       Editor/               editor-only tooling (sample JSON generators, custom inspectors)
-    Content/                the JSON files — the modder-facing surface. One subfolder per Def type.
-    Prefabs/<Phase>/        prefabs grouped by the phase that spawns them; Shared/ for cross-phase
+    Prefabs/<Phase>/        prefabs grouped by the phase that spawns them; Menu/Ship/ for the ship screen
     Scenes/
     Art/                    Sprites/, Animations/, Tiles/, UI/
     Settings/               URP assets, input actions
   ThirdParty/               asset packs, FastNoiseLite, TextMesh Pro essentials — never edited
-  Resources/                ONLY what is loaded by string path at runtime (Content JSON, tile assets). Nothing else —
-                            everything under Resources/ ships in every build whether referenced or not.
+  Resources/                ONLY what is loaded by string path at runtime. Nothing else — everything under
+                            Resources/ ships in every build whether referenced or not.
+    Content/<Type>/         the JSON files — the modder-facing surface. One subfolder per Def type, files are JSON arrays.
+    Tile/                   tile assets referenced by path from resource JSON
 ```
 - Each phase folder is self-contained: its scene controller, its HUD, its gameplay. A phase never references another phase. Anything two phases need moves to `Shared/`, `Items/`, or `Core/`.
 - Items live in their own top-level folder, not under a phase, because an item can be bought in Menu, act in Mining, and be built in Battle.
 - Every top-level `Scripts/` folder is its own assembly (see Assembly definitions).
 
 ## Assembly definitions
-- One `.asmdef` per top-level `Scripts/` folder, named `HoldYourGround.<Folder>`, `rootNamespace` set to match. `Editor/` is editor-only (`includePlatforms: ["Editor"]`).
+- One `.asmdef` per top-level `Scripts/` folder, named `HoldYourGround.<Folder>`, `rootNamespace` set to match. `Editor/` is editor-only (`includePlatforms: ["Editor"]`). Each folder also carries its own `csc.rsp` (`-langversion:10`) — rsp files are per-assembly, one at `Assets/` root would only affect `Assembly-CSharp`.
 - Dependency direction is enforced by references, lowest first:
   `Content` → nothing · `Items` → Content · `Core` → Content, Items · `Shared` → nothing · phases (`Menu`, `Mining`, `Battle`) → Content, Items, Core, Shared · `Editor` → everything.
 - A phase never references another phase. If the compiler says it needs to, the code belongs in a lower layer.
@@ -90,8 +91,8 @@ Assets/
 - Every Def has a string `id` (snake_case, stable, what other JSON references). Display `name` is separate and free to change.
 - A Def never references a Unity type (`Vector2Int`, `Sprite`, `GameObject`). Sizes are `{ "width": 2, "height": 2 }` via a small `GridSizeDef`; assets are referenced by string path or key and resolved by `ContentDatabase`/a factory after load.
 - Anything a designer or modder should be able to tune — enemy stats, battle waves, cave generation, camera limits, spawn area shape — is a Def, not an Inspector field and not a literal in code. Inspector fields are for wiring prefabs, not for balance.
-- `ContentDatabase.Load()` reads `Resources/Content/**` first, then `Application.streamingAssetsPath/Mods/<mod>/**`; later files override earlier ones by `id`. Then it **validates** — every cross-reference (`item.faction`, `planet.tiles[].resource`, `battle.enemies[].enemy`) must resolve, and a failure names the file, the id, and the bad key. A modder should never see a `KeyNotFoundException`.
-- Conversion Def → runtime object happens once, inside `ContentDatabase`. Gameplay code never sees a Def.
+- `ContentDatabase.Load()` reads `Resources/Content/<Folder>/*.json` first, then `Application.streamingAssetsPath/Mods/<mod>/**`; later files override earlier ones by `id`. Then it **validates** — every cross-reference (`item.faction`, `planet.tiles[].resource`, `battle.enemies[].enemy`) must resolve, and a failure names the file, the id, and the bad key. A modder should never see a `KeyNotFoundException`.
+- A Def that needs engine assets baked (a `ResourceDef`'s tiles, a `PlanetDef`'s ore sprites) is converted to a runtime object (`Resource`, `Planet`) once, inside `ContentDatabase`. A pure-data Def (`EnemyDef`, `BattleDef`, `GameSettingsDef`) is used as-is — it is immutable after load, so wrapping it would only add a file. Gameplay never sees a Def that has a runtime counterpart.
 - `Editor/` sample generators produce the shipped JSON from code so the shape is always in sync with the Defs. Regenerate, don't hand-edit, when a Def changes.
 
 ## Items

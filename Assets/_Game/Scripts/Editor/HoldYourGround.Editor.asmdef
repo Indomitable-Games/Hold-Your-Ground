@@ -1,0 +1,25 @@
+{
+    "name": "HoldYourGround.Editor",
+    "rootNamespace": "HoldYourGround.Editor",
+    "references": [
+        "HoldYourGround.Content",
+        "HoldYourGround.Items",
+        "HoldYourGround.Core",
+        "HoldYourGround.Shared",
+        "HoldYourGround.Menu",
+        "HoldYourGround.Mining",
+        "HoldYourGround.Battle",
+        "FastNoiseLite"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,31 @@
+{
+  "ship": {
+    "speed": 10.0,
+    "turnRadius": 75.0,
+    "turnSpeed": 0.8,
+    "fuel": 5000,
+    "sharpness": 100
+  },
+  "mining": {
+    "chunkTileRadius": 20,
+    "initialChunkDistance": 5,
+    "keepChunks": 25,
+    "battleTriggerMargin": 10
+  },
+  "miner": {
+    "walkSpeed": 2.0,
+    "runSpeed": 4.0,
+    "jumpForce": 5.0,
+    "attackRange": 30.0
+  },
+  "battleCamera": {
+    "zoomSpeed": 5.0,
+    "minZoom": 5.0,
+    "maxZoom": 20.0,
+    "panSpeed": 25.0,
+    "smoothTime": 0.2,
+    "edgePanPixels": 50.0,
+    "minX": -200.0,
+    "maxX": 200.0
+  }
+}

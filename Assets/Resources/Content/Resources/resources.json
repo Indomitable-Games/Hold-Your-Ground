@@ -1,0 +1,87 @@
+[
+  {
+    "id": "stone",
+    "name": "Stone",
+    "description": "Common rock.",
+    "toughness": 1.2,
+    "tiles": [
+      "Tile/TilePalette/BaseTiles/Base_Stone_14",
+      "Tile/TilePalette/BaseTiles/Base_Stone_0",
+      "Tile/TilePalette/BaseTiles/Base_Stone_7"
+    ],
+    "mainTileChance": 0.5,
+    "isBase": true
+  },
+  {
+    "id": "coal",
+    "name": "Coal",
+    "description": "Coal ore.",
+    "toughness": 0.2,
+    "tiles": [
+      "Tile/TilePalette/OreTiles/Coal-1",
+      "Tile/TilePalette/OreTiles/Coal-2"
+    ],
+    "mainTileChance": 0.5,
+    "isBase": false
+  },
+  {
+    "id": "copper",
+    "name": "Copper",
+    "description": "Copper ore.",
+    "toughness": 0.2,
+    "tiles": [
+      "Tile/TilePalette/OreTiles/Copper-1",
+      "Tile/TilePalette/OreTiles/Copper-2"
+    ],
+    "mainTileChance": 0.5,
+    "isBase": false
+  },
+  {
+    "id": "diamond",
+    "name": "Diamond",
+    "description": "Diamond ore.",
+    "toughness": 0.2,
+    "tiles": [
+      "Tile/TilePalette/OreTiles/Diamond-1",
+      "Tile/TilePalette/OreTiles/Diamond-2"
+    ],
+    "mainTileChance": 0.5,
+    "isBase": false
+  },
+  {
+    "id": "gold",
+    "name": "Gold",
+    "description": "Gold ore.",
+    "toughness": 0.2,
+    "tiles": [
+      "Tile/TilePalette/OreTiles/Gold-1",
+      "Tile/TilePalette/OreTiles/Gold-2"
+    ],
+    "mainTileChance": 0.5,
+    "isBase": false
+  },
+  {
+    "id": "iron",
+    "name": "Iron",
+    "description": "Iron ore.",
+    "toughness": 0.2,
+    "tiles": [
+      "Tile/TilePalette/OreTiles/Iron-1",
+      "Tile/TilePalette/OreTiles/Iron-2"
+    ],
+    "mainTileChance": 0.5,
+    "isBase": false
+  },
+  {
+    "id": "lapis",
+    "name": "Lapis",
+    "description": "Lapis ore.",
+    "toughness": 0.2,
+    "tiles": [
+      "Tile/TilePalette/OreTiles/Lapis-1",
+      "Tile/TilePalette/OreTiles/Lapis-2"
+    ],
+    "mainTileChance": 0.5,
+    "isBase": false
+  }
+]

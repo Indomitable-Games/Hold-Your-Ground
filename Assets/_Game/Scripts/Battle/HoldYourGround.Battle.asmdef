@@ -1,0 +1,22 @@
+{
+    "name": "HoldYourGround.Battle",
+    "rootNamespace": "HoldYourGround.Battle",
+    "references": [
+        "HoldYourGround.Content",
+        "HoldYourGround.Items",
+        "HoldYourGround.Core",
+        "HoldYourGround.Shared",
+        "UnityEngine.UI",
+        "Unity.InputSystem",
+        "Unity.Cinemachine"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
