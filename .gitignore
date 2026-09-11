@@ -1,11 +1,39 @@
-Library/
-Logs/
-Packages/
-#ProjectSettings/
-Temp/
-UserSettings/
-obj/
+# Unity generated
+/Library/
+/Logs/
+/Temp/
+/Obj/
+/obj/
+/Build/
+/Builds/
+/UserSettings/
+/MemoryCaptures/
+/Recordings/
+
+# Packages: track manifest + lock, ignore anything Unity pulls in
+/Packages/*
+!/Packages/manifest.json
+!/Packages/packages-lock.json
+
+# IDE / build artifacts
 *.csproj
+*.csproj.user
+*.sln
+*.slnx
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
 .vs/
 .vsconfig
-/Build
+.idea/
+packages.config
+
+# OS
+.DS_Store
+Thumbs.db
