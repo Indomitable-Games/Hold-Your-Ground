@@ -1,5 +1,5 @@
 # Normalize line endings in the repo (LF); checkout uses each developer's core.autocrlf.
-* text=auto
+* text=auto eol=lf
 
 # Unity text assets
 *.cs text
