@@ -111,6 +111,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -259,7 +272,13 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      FireSpell-animation_48_0: -2195233362303062030
+      FireSpell-animation_48_1: 1504177003906746849
+      FireSpell-animation_48_2: -1238562452914055692
+      FireSpell-animation_48_3: -6498993762310865243
+      FireSpell-animation_48_4: 5691127437389809462
+      FireSpell-animation_48_5: -7960104759914888761
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

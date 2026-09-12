@@ -180,6 +180,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -834,7 +847,36 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Tiles_Render copy_0: 292661049095882438
+      Tiles_Render copy_1: -2027226192574283096
+      Tiles_Render copy_10: -2559271544892578627
+      Tiles_Render copy_11: 3028395981310521280
+      Tiles_Render copy_12: 2214346931805264352
+      Tiles_Render copy_13: -2528676845705725511
+      Tiles_Render copy_14: -9098877785932567149
+      Tiles_Render copy_15: -5433365729731644188
+      Tiles_Render copy_16: -7342995529512018488
+      Tiles_Render copy_17: 3835195282843917739
+      Tiles_Render copy_18: -5942273306874431465
+      Tiles_Render copy_19: 7141491359467612685
+      Tiles_Render copy_2: -2949897065145740260
+      Tiles_Render copy_20: -9086622864501384821
+      Tiles_Render copy_21: 886207503104940505
+      Tiles_Render copy_22: -8326382305937589504
+      Tiles_Render copy_23: -7783237847349784058
+      Tiles_Render copy_24: -2908786275150738915
+      Tiles_Render copy_25: -4022004522636995707
+      Tiles_Render copy_26: -6719285876904012206
+      Tiles_Render copy_27: -1346842634652750268
+      Tiles_Render copy_28: -505586964766820560
+      Tiles_Render copy_3: -6542476128318290286
+      Tiles_Render copy_4: -3843110429865561040
+      Tiles_Render copy_5: -4244721478735100176
+      Tiles_Render copy_6: -8869956891152494741
+      Tiles_Render copy_7: 5115862685791370045
+      Tiles_Render copy_8: 9134173517839353965
+      Tiles_Render copy_9: 2514656227551001575
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

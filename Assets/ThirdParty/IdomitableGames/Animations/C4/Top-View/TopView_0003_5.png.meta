@@ -117,6 +117,19 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -309,7 +322,15 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      TopView_0003_5_0: 7687027387937248690
+      TopView_0003_5_1: 4229433269347978938
+      TopView_0003_5_2: 4335315359148040556
+      TopView_0003_5_3: 7538617131536645426
+      TopView_0003_5_4: -1142352554864158935
+      TopView_0003_5_5: 2055967939869780175
+      TopView_0003_5_6: -1595407666174604935
+      TopView_0003_5_7: 3297252117897343733
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
