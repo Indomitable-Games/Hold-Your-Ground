@@ -137,13 +137,13 @@ MonoBehaviour:
   attackSpeed: 2
   targetLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 448
   groundLayer:
     serializedVersion: 2
-    m_Bits: 16
+    m_Bits: 1024
   wallLayer:
     serializedVersion: 2
-    m_Bits: 16
+    m_Bits: 1152
   visionHeight: 6
   visionOffsetY: 0
   visionWidth: 0.5

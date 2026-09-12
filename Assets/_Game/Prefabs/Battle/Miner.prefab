@@ -197,7 +197,7 @@ MonoBehaviour:
   jumpForce: 5
   groundLayer:
     serializedVersion: 2
-    m_Bits: 16
+    m_Bits: 1024
   groundProbeDown: 0.2
   groundProbeThickness: 0.1
   animator: {fileID: 0}
