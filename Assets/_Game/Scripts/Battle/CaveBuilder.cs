@@ -6,54 +6,55 @@ using HoldYourGround.Content.Runtime;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-namespace HoldYourGround.Battle;
-
-public class CaveBuilder : MonoBehaviour
+namespace HoldYourGround.Battle
 {
-    private Tilemap world;
-    private System.Random rng;
-
-    public CaveLayout Build(Tilemap world, Planet planet, BattleDef battle, int seed)
+    public class CaveBuilder : MonoBehaviour
     {
-        this.world = world;
-        rng = new System.Random(seed);
+        private Tilemap world;
+        private System.Random rng;
 
-        CaveLayout layout = CaveGenerator.Generate(planet, battle.Cave, seed);
-        world.SetTiles(layout.Positions, layout.Tiles);
-        return layout;
-    }
-
-    public Vector3 CarveSpawnArea(CaveLayout layout, BattleDef battle)
-    {
-        var (cells, spawn) = CaveGenerator.CarveSpawnArea(layout, battle.Cave, battle.SpawnArea);
-        foreach (var cell in cells)
-            world.SetTile(cell, null);
-        return spawn + new Vector3(0.5f, 0.5f, 0f);
-    }
-
-    public void SpawnWaves(BattleDef battle, Vector3 shipPosition, IReadOnlyDictionary<string, GameObject> enemyPrefabs)
-    {
-        var container = new GameObject("Enemies").transform;
-        container.SetParent(transform, false);
-
-        foreach (WaveDef wave in battle.Waves)
+        public CaveLayout Build(Tilemap world, Planet planet, BattleDef battle, int seed)
         {
-            EnemyDef enemy = ContentDatabase.Enemies[wave.Enemy];
-            if (!enemyPrefabs.TryGetValue(enemy.Prefab, out GameObject prefab))
-            {
-                Debug.LogError($"{name}: enemy '{enemy.Id}' wants prefab '{enemy.Prefab}' but the Battle scene has no prefab wired under that key");
-                continue;
-            }
+            this.world = world;
+            rng = new System.Random(seed);
 
-            for (int i = 0; i < wave.Count; i++)
-            {
-                int distance = rng.Next(wave.MinDistance, wave.MaxDistance);
-                int side = rng.Next(0, 2) == 0 ? -1 : 1;
-                var position = new Vector3(shipPosition.x + distance * side, shipPosition.y, shipPosition.z);
+            CaveLayout layout = CaveGenerator.Generate(planet, battle.Cave, seed);
+            world.SetTiles(layout.Positions, layout.Tiles);
+            return layout;
+        }
 
-                var instance = Instantiate(prefab, position, Quaternion.identity, container);
-                instance.GetComponent<MeleeEnemy>().Init(enemy);
-                instance.SetActive(true);
+        public Vector3 CarveSpawnArea(CaveLayout layout, BattleDef battle)
+        {
+            var (cells, spawn) = CaveGenerator.CarveSpawnArea(layout, battle.Cave, battle.SpawnArea);
+            foreach (var cell in cells)
+                world.SetTile(cell, null);
+            return spawn + new Vector3(0.5f, 0.5f, 0f);
+        }
+
+        public void SpawnWaves(BattleDef battle, Vector3 shipPosition, IReadOnlyDictionary<string, GameObject> enemyPrefabs)
+        {
+            var container = new GameObject("Enemies").transform;
+            container.SetParent(transform, false);
+
+            foreach (WaveDef wave in battle.Waves)
+            {
+                EnemyDef enemy = ContentDatabase.Enemies[wave.Enemy];
+                if (!enemyPrefabs.TryGetValue(enemy.Prefab, out GameObject prefab))
+                {
+                    Debug.LogError($"{name}: enemy '{enemy.Id}' wants prefab '{enemy.Prefab}' but the Battle scene has no prefab wired under that key");
+                    continue;
+                }
+
+                for (int i = 0; i < wave.Count; i++)
+                {
+                    int distance = rng.Next(wave.MinDistance, wave.MaxDistance);
+                    int side = rng.Next(0, 2) == 0 ? -1 : 1;
+                    var position = new Vector3(shipPosition.x + distance * side, shipPosition.y, shipPosition.z);
+
+                    var instance = Instantiate(prefab, position, Quaternion.identity, container);
+                    instance.GetComponent<MeleeEnemy>().Init(enemy);
+                    instance.SetActive(true);
+                }
             }
         }
     }

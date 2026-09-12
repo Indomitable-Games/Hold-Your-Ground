@@ -23,7 +23,8 @@ generation settings) is JSON so the game is moddable. Package choices are the pr
 - AI-generated responses in chat/PRs: brief. No restating the task, no "Summary" essays.
 
 ## Namespaces
-- File-scoped always: `namespace HoldYourGround.Battle.RTS;`. Never the block form. (`Assets/csc.rsp` sets `-langversion:10` to allow this.)
+- File-scoped for every plain class: `namespace HoldYourGround.Battle.RTS;` (each assembly's `csc.rsp` sets `-langversion:10` to allow this).
+- **Exception, forced by Unity:** any file containing a `MonoBehaviour`/`ScriptableObject`/`Editor` subclass uses the block form. Unity's editor-side script parser (not the C# compiler) maps a script asset to its class, and it does not understand file-scoped namespaces — the code compiles, but the inspector shows "No MonoBehaviour scripts in the file" and every prefab/scene reference to that script breaks. Verified on 6000.0.40f1.
 - Root namespace `HoldYourGround` maps to `Assets/_Game/Scripts/`. Below that the namespace must exactly mirror the physical folder path — no exceptions for hand-written code. `Assets/_Game/Scripts/Battle/RTS/BuildPlacement.cs` is `HoldYourGround.Battle.RTS`. If a namespace doesn't match its folder, that's a bug: fix it.
 - Third-party code under `Assets/ThirdParty/` is exempt — it isn't hand-edited to match.
 

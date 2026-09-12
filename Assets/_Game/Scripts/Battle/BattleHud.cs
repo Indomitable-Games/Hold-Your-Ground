@@ -4,15 +4,16 @@ using HoldYourGround.Shared.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace HoldYourGround.Battle;
-
-public class BattleHud : MonoBehaviour
+namespace HoldYourGround.Battle
 {
-    public void Init(Canvas canvas, Button buttonPrefab, RtsCommander commander, List<HudButtonConfig> defaultButtons, List<HudButtonConfig> minerButtons)
+    public class BattleHud : MonoBehaviour
     {
-        var buttons = gameObject.AddComponent<DynamicButtonBar>();
-        buttons.Init(canvas, buttonPrefab);
-        commander.SelectionChanged += unit => buttons.SwapTo(unit != null ? minerButtons : defaultButtons);
-        buttons.SwapTo(defaultButtons, instant: true);
+        public void Init(Canvas canvas, Button buttonPrefab, RtsCommander commander, List<HudButtonConfig> defaultButtons, List<HudButtonConfig> minerButtons)
+        {
+            var buttons = gameObject.AddComponent<DynamicButtonBar>();
+            buttons.Init(canvas, buttonPrefab);
+            commander.SelectionChanged += unit => buttons.SwapTo(unit != null ? minerButtons : defaultButtons);
+            buttons.SwapTo(defaultButtons, instant: true);
+        }
     }
 }

@@ -1,47 +1,48 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace HoldYourGround.Menu;
-
-public class PauseMenu : MonoBehaviour
+namespace HoldYourGround.Menu
 {
-    public static bool IsPaused { get; private set; }
-
-    [SerializeField] private GameObject pauseMenuUI;
-    [SerializeField] private GameObject pauseBackground;
-    [SerializeField] private InputActionReference pauseAction;
-
-    private void OnEnable()
+    public class PauseMenu : MonoBehaviour
     {
-        pauseAction.action.performed += OnPausePerformed;
-        pauseAction.action.Enable();
-    }
+        public static bool IsPaused { get; private set; }
 
-    private void OnDisable()
-    {
-        pauseAction.action.performed -= OnPausePerformed;
-        pauseAction.action.Disable();
-    }
+        [SerializeField] private GameObject pauseMenuUI;
+        [SerializeField] private GameObject pauseBackground;
+        [SerializeField] private InputActionReference pauseAction;
 
-    private void OnPausePerformed(InputAction.CallbackContext _)
-    {
-        if (IsPaused) Resume();
-        else Pause();
-    }
+        private void OnEnable()
+        {
+            pauseAction.action.performed += OnPausePerformed;
+            pauseAction.action.Enable();
+        }
 
-    #region Button targets (referenced by name from UnityEvents; do not rename)
-    public void Resume() => SetPaused(false);
+        private void OnDisable()
+        {
+            pauseAction.action.performed -= OnPausePerformed;
+            pauseAction.action.Disable();
+        }
 
-    public void Quit() => Application.Quit();
-    #endregion
+        private void OnPausePerformed(InputAction.CallbackContext _)
+        {
+            if (IsPaused) Resume();
+            else Pause();
+        }
 
-    private void Pause() => SetPaused(true);
+        #region Button targets (referenced by name from UnityEvents; do not rename)
+        public void Resume() => SetPaused(false);
 
-    private void SetPaused(bool paused)
-    {
-        pauseMenuUI.SetActive(paused);
-        pauseBackground.SetActive(paused);
-        Time.timeScale = paused ? 0f : 1f;
-        IsPaused = paused;
+        public void Quit() => Application.Quit();
+        #endregion
+
+        private void Pause() => SetPaused(true);
+
+        private void SetPaused(bool paused)
+        {
+            pauseMenuUI.SetActive(paused);
+            pauseBackground.SetActive(paused);
+            Time.timeScale = paused ? 0f : 1f;
+            IsPaused = paused;
+        }
     }
 }
