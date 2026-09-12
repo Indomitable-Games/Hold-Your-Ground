@@ -7,7 +7,7 @@ namespace HoldYourGround.Battle.Enemies
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(Animator))]
     public class MeleeEnemy : MonoBehaviour
     {
-        private const string ShipTag = "Player";
+        private const string ShipTag = "Ship";
 
         [Header("Layers")]
         // Miners, defenses and the ship; must include the ship's layer or the enemy never advances.

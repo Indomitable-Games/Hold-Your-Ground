@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 90841794410281624}
   m_Layer: 8
   m_Name: Player
-  m_TagString: Player
+  m_TagString: Ship
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
