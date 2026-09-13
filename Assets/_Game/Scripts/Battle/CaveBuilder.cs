@@ -52,7 +52,7 @@ namespace HoldYourGround.Battle
                     var position = new Vector3(shipPosition.x + distance * side, shipPosition.y, shipPosition.z);
 
                     var instance = Instantiate(prefab, position, Quaternion.identity, container);
-                    instance.GetComponent<MeleeEnemy>().Init(enemy);
+                    instance.GetComponent<Enemy>().Init(enemy);
                     instance.SetActive(true);
                 }
             }

@@ -1,0 +1,247 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7968567195095961688
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8347298167708612147}
+  - component: {fileID: 8507169568428905327}
+  - component: {fileID: 384021461218923532}
+  - component: {fileID: 8384700649207785886}
+  - component: {fileID: 2881247596797655915}
+  - component: {fileID: 7700969409136069308}
+  - component: {fileID: 1669173530362810683}
+  m_Layer: 11
+  m_Name: Turret
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8347298167708612147
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7968567195095961688}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &8507169568428905327
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7968567195095961688}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: aedfa0f58704f464ea2a9e0f8ba59be6, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1.526, y: 0.372}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+--- !u!50 &384021461218923532
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7968567195095961688}
+  m_BodyType: 2
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 0
+--- !u!61 &8384700649207785886
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7968567195095961688}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0.186}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.45347312, y: 0.16129032}
+    oldSize: {x: 1.526, y: 0.372}
+    newSize: {x: 1.526, y: 0.372}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1.3734, y: 0.372}
+  m_EdgeRadius: 0
+--- !u!95 &2881247596797655915
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7968567195095961688}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: f130cee4756f5f446a51a870c311b6cd, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7700969409136069308
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7968567195095961688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b14ebe0731f799749b79db0d33f11b0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldYourGround.Battle::HoldYourGround.Battle.RTS.Buildable
+  icon: {fileID: 21300000, guid: e5ac8bc2f34c9c34380c1e4d4fd7c2e9, type: 3}
+  buildFrames:
+  - {fileID: 21300000, guid: aedfa0f58704f464ea2a9e0f8ba59be6, type: 3}
+  - {fileID: 21300000, guid: 50b93298032da62488886b27ed1c9124, type: 3}
+  - {fileID: 21300000, guid: f5e6800f7d8ce0d4d8a1d8372c458650, type: 3}
+  - {fileID: 21300000, guid: 1e9d0974d33dc1c418aea1e8fc202da4, type: 3}
+  - {fileID: 21300000, guid: 6ffa8d8b9ac2f6d439c6cca100a5a21f, type: 3}
+  - {fileID: 21300000, guid: 1a08777389c6fe9448bf065920ed23c7, type: 3}
+  - {fileID: 21300000, guid: 1bd463c7ed1c52f4988fb6d98335d912, type: 3}
+  - {fileID: 21300000, guid: c21c03318d3a5cf49b64a8f186c3642f, type: 3}
+  - {fileID: 21300000, guid: bc1dd7e2a65a2be4bb71b4a2ec25fc0a, type: 3}
+  - {fileID: 21300000, guid: b2180ecfd7657214c86e5428c9178cfa, type: 3}
+  - {fileID: 21300000, guid: d94d6bb88c5e0694898c4f2f1e834a3a, type: 3}
+  - {fileID: 21300000, guid: 8136d420eb9740b4f8d20290536d2778, type: 3}
+  - {fileID: 21300000, guid: 34ab082f92b38bd43a4d326128685314, type: 3}
+  - {fileID: 21300000, guid: 75fbe000f784ccb4faa42e1fd0139a12, type: 3}
+  - {fileID: 21300000, guid: 8f6836bfa5008f648836869ef7b8eb18, type: 3}
+  - {fileID: 21300000, guid: 249f42690cbf4de4f9154e98ee8f34e9, type: 3}
+  - {fileID: 21300000, guid: e5ac8bc2f34c9c34380c1e4d4fd7c2e9, type: 3}
+  cubeScale: 5.319149
+  buildSeconds: 8
+  targetable: 1
+  isMount: 0
+  mountOffset: {x: 0, y: 0}
+  requiresMount: 1
+--- !u!114 &1669173530362810683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7968567195095961688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a30d31d2f3dbac24fa1d0a4fe4c9b3fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: HoldYourGround.Battle::HoldYourGround.Battle.RTS.TurretTracker
+  range: 12
+  turnDegreesPerSecond: 240
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 512

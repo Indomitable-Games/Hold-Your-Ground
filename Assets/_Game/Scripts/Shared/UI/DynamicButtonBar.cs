@@ -13,6 +13,7 @@ namespace HoldYourGround.Shared.UI
         private HorizontalLayoutGroup layout;
         private float moveDuration;
         private readonly List<Button> currentButtons = new();
+        private readonly List<HudButtonConfig> currentConfigs = new();
         private Coroutine swapRoutine;
 
         public void Init(Canvas canvas, Button buttonPrefab, float spacing = 20f, float moveDuration = 0.25f)
@@ -65,6 +66,7 @@ namespace HoldYourGround.Shared.UI
                 foreach (var button in currentButtons)
                     if (button) Destroy(button.gameObject);
                 currentButtons.Clear();
+                currentConfigs.Clear();
             }
 
             yield return null;
@@ -78,12 +80,14 @@ namespace HoldYourGround.Shared.UI
                 {
                     image.sprite = config.Sprite;
                     image.color = config.Color;
-                    image.type = Image.Type.Sliced;
+                    image.type = Image.Type.Simple;
+                    image.preserveAspect = true;
                 }
                 button.onClick.RemoveAllListeners();
                 if (config.OnClick != null)
                     button.onClick.AddListener(() => config.OnClick());
                 currentButtons.Add(button);
+                currentConfigs.Add(config);
             }
 
             LayoutRebuilder.ForceRebuildLayoutImmediate(container);
@@ -104,6 +108,13 @@ namespace HoldYourGround.Shared.UI
                 button.transform.localScale = Vector3.one;
             LayoutRebuilder.ForceRebuildLayoutImmediate(container);
             swapRoutine = null;
+        }
+
+        private void Update()
+        {
+            for (int i = 0; i < currentConfigs.Count; i++)
+                if (currentButtons[i])
+                    currentButtons[i].interactable = currentConfigs[i].Enabled?.Invoke() ?? true;
         }
 
         private IEnumerator Animate(System.Func<int, Vector3> from, System.Func<int, Vector3> to, Vector3 scaleFrom, Vector3 scaleTo)

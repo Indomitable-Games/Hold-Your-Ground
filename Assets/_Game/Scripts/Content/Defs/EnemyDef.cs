@@ -15,4 +15,8 @@ public class EnemyDef
     [JsonProperty("damage")] public int Damage { get; set; } = 10;
     [JsonProperty("attacksPerSecond")] public float AttacksPerSecond { get; set; } = 2f;
     [JsonProperty("vision")] public VisionDef Vision { get; set; } = new();
+    /// <param name="Projectile">Null for melee enemies; required by ranged prefabs.</param>
+    [JsonProperty("projectile")] public ProjectileDef Projectile { get; set; }
+    /// <param name="Flight">Null for walkers; required by flying prefabs.</param>
+    [JsonProperty("flight")] public FlightDef Flight { get; set; }
 }

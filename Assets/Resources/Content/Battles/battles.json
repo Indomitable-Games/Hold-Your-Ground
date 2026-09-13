@@ -24,6 +24,30 @@
         "count": 5,
         "minDistance": 91,
         "maxDistance": 119
+      },
+      {
+        "enemy": "shooter_zombie",
+        "count": 2,
+        "minDistance": 100,
+        "maxDistance": 119
+      },
+      {
+        "enemy": "giant",
+        "count": 1,
+        "minDistance": 110,
+        "maxDistance": 119
+      },
+      {
+        "enemy": "flyer",
+        "count": 2,
+        "minDistance": 95,
+        "maxDistance": 119
+      },
+      {
+        "enemy": "swarmer",
+        "count": 6,
+        "minDistance": 91,
+        "maxDistance": 105
       }
     ]
   }

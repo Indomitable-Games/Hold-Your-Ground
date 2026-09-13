@@ -10,6 +10,11 @@ namespace HoldYourGround.Battle.RTS
     {
         private const float ArriveDistance = 0.1f;
         private const float RunDistance = 1f;
+        // Animator parameters on Miner.controller (Idle -> PlaceBlock trigger, Idle <-> Fixing bool); do not rename.
+        public const string BuildTrigger = "build";
+        public const string FixingParam = "fixing";
+        // How close the miner stands to a structure while working on it.
+        private const float WorkDistance = 1.2f;
 
         [Header("Selection")]
         [SerializeField] private GameObject selectionHighlight;
@@ -38,7 +43,10 @@ namespace HoldYourGround.Battle.RTS
 
         private GameObject buildPrefab;
         private Vector3 buildLocation;
+        private Buildable buildMount;
         private bool isBuilding;
+        private bool isPlacing;
+        private Buildable construction;
 
         public bool IsSelected { get; private set; }
 
@@ -57,16 +65,15 @@ namespace HoldYourGround.Battle.RTS
 
             if (isBuilding)
             {
-                // Movement is X-only, so arrival is too; the build spot sits above the floor line.
-                if (!hasTarget)
-                {
-                    Instantiate(buildPrefab, buildLocation, Quaternion.identity);
-                    isBuilding = false;
-                }
-                else
-                {
+                // Movement is X-only, so arrival is too; the build spot sits on the floor line.
+                if (isPlacing)
+                    animator.SetFloat(velocityParam, 0f);
+                else if (hasTarget)
                     Move();
-                }
+                else if (construction)
+                    Construct();
+                else
+                    StartPlacing();
                 return;
             }
 
@@ -84,6 +91,7 @@ namespace HoldYourGround.Battle.RTS
 
         public void MoveTo(Vector3 position)
         {
+            StopBuilding();
             attackTarget = null;
             targetPosition = position;
             hasTarget = true;
@@ -91,16 +99,85 @@ namespace HoldYourGround.Battle.RTS
 
         public void SetTarget(GameObject target)
         {
+            StopBuilding();
             attackTarget = target;
             hasTarget = true;
         }
 
-        public void StartBuilding(GameObject prefab, Vector3 location)
+        /// <param name="mount">The finished base a turret goes on; null for anything placed on the ground.</param>
+        public void StartBuilding(GameObject prefab, Vector3 location, Buildable mount = null)
         {
+            MoveTo(WorkSpotBeside(location));
             buildPrefab = prefab;
             buildLocation = location;
+            buildMount = mount;
             isBuilding = true;
-            MoveTo(location);
+        }
+
+        // Pick up an unfinished structure where it was left; progress lives on the Buildable.
+        public void ResumeBuilding(Buildable buildable)
+        {
+            MoveTo(WorkSpotBeside(buildable.transform.position));
+            construction = buildable;
+            isBuilding = true;
+        }
+
+        private Vector3 WorkSpotBeside(Vector3 structure)
+        {
+            float side = Mathf.Sign(transform.position.x - structure.x);
+            return new Vector3(structure.x + side * WorkDistance, transform.position.y, transform.position.z);
+        }
+        #endregion
+
+        #region Building
+        private void StartPlacing()
+        {
+            isPlacing = true;
+            Face(buildLocation.x - transform.position.x);
+            animator.SetFloat(velocityParam, 0f);
+            animator.SetTrigger(BuildTrigger);
+        }
+
+        // Animation Event target on the last frame of PlaceBlock.anim (the cube touches the ground); do not rename.
+        public void PlaceBuilding()
+        {
+            if (!isPlacing) return;
+            isPlacing = false;
+            if (buildMount && !buildMount.AcceptsMount)
+            {
+                // Someone else got there first, or the base went away while we walked over.
+                StopBuilding();
+                return;
+            }
+            construction = Instantiate(buildPrefab, buildLocation, Quaternion.identity).GetComponent<Buildable>();
+            if (!construction)
+            {
+                Debug.LogError($"{name}: build prefab '{buildPrefab.name}' has no {nameof(Buildable)}");
+                isBuilding = false;
+                return;
+            }
+            if (buildMount)
+                buildMount.Mount(construction);
+        }
+
+        private void Construct()
+        {
+            animator.SetFloat(velocityParam, 0f);
+            animator.SetBool(FixingParam, true);
+            Face(construction.transform.position.x - transform.position.x);
+            construction.AdvanceBuild(Time.deltaTime);
+            if (construction.IsBuilt)
+                StopBuilding();
+        }
+
+        // Any new order interrupts the work; the structure keeps whatever progress it has.
+        private void StopBuilding()
+        {
+            animator.SetBool(FixingParam, false);
+            isBuilding = false;
+            isPlacing = false;
+            construction = null;
+            buildMount = null;
         }
         #endregion
 

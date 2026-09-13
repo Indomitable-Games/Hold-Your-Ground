@@ -13,7 +13,10 @@ public static class ContentWriter
     {
         string path = $"{ContentRoot}/{folder}/{fileName}.json";
         Directory.CreateDirectory(Path.GetDirectoryName(path));
-        File.WriteAllText(path, JsonConvert.SerializeObject(content, Formatting.Indented));
+        var settings = new JsonSerializerSettings { Formatting = Formatting.Indented, NullValueHandling = NullValueHandling.Ignore };
+        // LF + trailing newline so the generated files match what git checks out.
+        string json = JsonConvert.SerializeObject(content, settings).Replace("\r\n", "\n") + "\n";
+        File.WriteAllText(path, json);
         AssetDatabase.Refresh();
         Debug.Log($"Wrote {path}");
     }

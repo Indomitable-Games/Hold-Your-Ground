@@ -25,8 +25,8 @@ namespace HoldYourGround.Battle
         [SerializeField, FormerlySerializedAs("CanvasObjectPrefab")] private GameObject canvasPrefab;
         [SerializeField, FormerlySerializedAs("RTSControllerPrefab")] private GameObject rtsCommanderPrefab;
         [SerializeField, FormerlySerializedAs("HudButtonPrefab")] private Button hudButtonPrefab;
-        [SerializeField, FormerlySerializedAs("WallPrefab")] private GameObject wallPrefab;
-        [SerializeField, FormerlySerializedAs("WallButtonSprite")] private Sprite wallButtonSprite;
+        // What a selected miner can build, in HUD order; each carries a Buildable.
+        [SerializeField] private List<GameObject> buildablePrefabs = new();
         [SerializeField] private InputActionAsset inputActions;
         [SerializeField] private List<EnemyPrefabEntry> enemyPrefabs = new();
 
@@ -40,7 +40,7 @@ namespace HoldYourGround.Battle
             if (Missing(cameraPrefab, nameof(cameraPrefab)) | Missing(gridPrefab, nameof(gridPrefab)) | Missing(shipPrefab, nameof(shipPrefab))
                 | Missing(caveBuilderPrefab, nameof(caveBuilderPrefab)) | Missing(canvasPrefab, nameof(canvasPrefab))
                 | Missing(rtsCommanderPrefab, nameof(rtsCommanderPrefab)) | Missing(hudButtonPrefab, nameof(hudButtonPrefab))
-                | Missing(wallPrefab, nameof(wallPrefab)) | Missing(inputActions, nameof(inputActions)))
+                | Missing(inputActions, nameof(inputActions)))
                 return;
 
             RunState run = RunState.Current;
@@ -75,16 +75,24 @@ namespace HoldYourGround.Battle
 
             commander.Init(input, Camera.main, tilemap, cave, battle.Cave.CaveHeight);
 
-            // TODO: default and miner buttons come from the loadout's battle-phase items; wall is the only buildable so far.
+            // TODO: buildables come from the loadout's battle-phase items; for now they are wired on this controller.
             var defaultButtons = new List<HudButtonConfig>();
-            for (int i = 0; i < 4; i++)
-                defaultButtons.Add(new HudButtonConfig { Sprite = wallButtonSprite });
-            var minerButtons = new List<HudButtonConfig>
+            var minerButtons = new List<HudButtonConfig>();
+            foreach (GameObject prefab in buildablePrefabs)
             {
-                new() { Sprite = wallButtonSprite, Color = Color.red, OnClick = () => commander.EnterBuildMode(wallPrefab) },
-                new() { Sprite = wallButtonSprite, Color = Color.green },
-                new() { Sprite = wallButtonSprite, Color = Color.blue },
-            };
+                var buildable = prefab.GetComponent<Buildable>();
+                if (!buildable)
+                {
+                    Debug.LogError($"{name}: {nameof(buildablePrefabs)} entry '{prefab.name}' has no {nameof(Buildable)}");
+                    continue;
+                }
+                minerButtons.Add(new HudButtonConfig
+                {
+                    Sprite = buildable.Icon,
+                    OnClick = () => commander.EnterBuildMode(prefab),
+                    Enabled = buildable.RequiresMount ? commander.HasFreeMount : null,
+                });
+            }
             canvasRoot.GetComponentInChildren<BattleHud>().Init(canvas, hudButtonPrefab, commander, defaultButtons, minerButtons);
             #endregion
         }

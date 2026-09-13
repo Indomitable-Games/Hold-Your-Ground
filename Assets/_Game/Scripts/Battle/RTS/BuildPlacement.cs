@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -29,7 +30,8 @@ public static class BuildPlacement
 
             bool centerOnPointer = exposed && nearExposed;
             bool canBuild = centerOnPointer || (exposed && farExposed);
-            float groundY = y + 1.5f;
+            // Top face of the floor tile; buildables pivot at their base.
+            float groundY = y + 1f;
             var position = centerOnPointer ? new Vector3(worldX, groundY, 0f) : new Vector3(baseX + 0.5f, groundY, 0f);
             return new Placement(position, canBuild);
         }
@@ -38,4 +40,26 @@ public static class BuildPlacement
     }
 
     private static bool IsExposed(Tilemap tilemap, Vector3Int cell) => tilemap.HasTile(cell) && !tilemap.HasTile(cell + Vector3Int.up);
+
+    /// <summary>
+    /// Snaps to the nearest finished, empty mount within <paramref name="snapDistance"/> of the pointer.
+    /// Falls back to an unbuildable spot at the pointer so the ghost still follows it.
+    /// </summary>
+    public static Placement FindMount(IEnumerable<Buildable> structures, Vector3 pointer, float snapDistance)
+    {
+        Buildable nearest = null;
+        float nearestDistance = snapDistance;
+        foreach (Buildable structure in structures)
+        {
+            if (!structure.AcceptsMount) continue;
+            float distance = Vector2.Distance(structure.MountPoint, pointer);
+            if (distance >= nearestDistance) continue;
+            nearest = structure;
+            nearestDistance = distance;
+        }
+
+        return nearest
+            ? new Placement(nearest.MountPoint, canBuild: true, nearest)
+            : new Placement(new Vector3(pointer.x, pointer.y, 0f), canBuild: false);
+    }
 }

@@ -20,7 +20,15 @@ namespace HoldYourGround.Battle.RTS
         private MinerUnit lastNotifiedUnit;
 
         private GameObject buildPrefab;
-        private GameObject ghost;
+        private Buildable ghost;
+        // How long the ghost must sit still before its build-up preview plays.
+        private const float PreviewDelay = 0.3f;
+        // How close the pointer must be to a mount for a turret ghost to snap onto it.
+        private const float MountSnapDistance = 2f;
+        private Vector3 ghostRestPosition;
+        private float ghostRestTime;
+        private bool ghostPreviewPlaying;
+        private int buildModeEnteredFrame;
 
         public event Action<MinerUnit> SelectionChanged;
 
@@ -64,27 +72,55 @@ namespace HoldYourGround.Battle.RTS
         }
 
         #region Build mode
+        public bool HasFreeMount()
+        {
+            foreach (Buildable structure in FindObjectsByType<Buildable>(FindObjectsSortMode.None))
+                if (structure.AcceptsMount) return true;
+            return false;
+        }
+
         public void EnterBuildMode(GameObject prefab)
         {
             buildPrefab = prefab;
-            ghost = Instantiate(prefab);
+            ghost = Instantiate(prefab).GetComponent<Buildable>();
             foreach (var collider in ghost.GetComponentsInChildren<Collider2D>())
                 collider.enabled = false;
+            ghost.ShowPreviewCube();
+            ghostRestPosition = ghost.transform.position;
+            buildModeEnteredFrame = Time.frameCount;
         }
 
         private void UpdateBuildMode()
         {
-            Placement? placement = BuildPlacement.FindGround(tilemap, cave, caveHeight, PointerWorld().x);
+            Placement? placement = ghost.RequiresMount
+                ? BuildPlacement.FindMount(FindObjectsByType<Buildable>(FindObjectsSortMode.None), PointerWorld(), MountSnapDistance)
+                : BuildPlacement.FindGround(tilemap, cave, caveHeight, PointerWorld().x);
             if (placement != null)
             {
                 ghost.transform.position = placement.Value.WorldPosition;
                 TintGhost(placement.Value.CanBuild);
             }
 
-            if (input.SelectPressed && placement is { CanBuild: true })
+            // Cube while the pointer drags it around; the build-up plays once it comes to rest.
+            if (ghost.transform.position != ghostRestPosition)
+            {
+                ghost.ShowPreviewCube();
+                ghostRestPosition = ghost.transform.position;
+                ghostRestTime = 0f;
+                ghostPreviewPlaying = false;
+            }
+            else if (!ghostPreviewPlaying && (ghostRestTime += Time.deltaTime) >= PreviewDelay)
+            {
+                ghost.PlayPreviewBuild();
+                ghostPreviewPlaying = true;
+            }
+
+            // The HUD click that opened build mode is still "pressed this frame"; don't let it place the structure.
+            bool selectPressed = input.SelectPressed && Time.frameCount != buildModeEnteredFrame;
+            if (selectPressed && placement is { CanBuild: true })
             {
                 if (selectedUnits.Count > 0)
-                    selectedUnits[0].StartBuilding(buildPrefab, ghost.transform.position);
+                    selectedUnits[0].StartBuilding(buildPrefab, ghost.transform.position, placement.Value.Mount);
                 ExitBuildMode();
             }
             else if (input.CancelPressed)
@@ -95,14 +131,15 @@ namespace HoldYourGround.Battle.RTS
 
         private void ExitBuildMode()
         {
-            Destroy(ghost);
+            Destroy(ghost.gameObject);
             ghost = null;
             buildPrefab = null;
         }
 
         private void TintGhost(bool canBuild)
         {
-            Color tint = canBuild ? Color.white : Color.red;
+            // A turret with nowhere to go is greyed rather than red: it's not a bad spot, there's just no base.
+            Color tint = canBuild ? Color.white : ghost.RequiresMount ? Color.grey : Color.red;
             tint.a = 0.5f;
             foreach (var renderer in ghost.GetComponentsInChildren<SpriteRenderer>())
                 renderer.color = tint;
@@ -137,10 +174,14 @@ namespace HoldYourGround.Battle.RTS
 
             Vector3 target = PointerWorld();
             Collider2D enemy = Physics2D.OverlapPoint(target, LayerMask.GetMask("Enemy"));
+            Collider2D structure = Physics2D.OverlapPoint(target, LayerMask.GetMask("Structure"));
+            Buildable unfinished = structure ? structure.GetComponent<Buildable>() : null;
             foreach (var unit in selectedUnits)
             {
                 if (enemy != null)
                     unit.SetTarget(enemy.gameObject);
+                else if (unfinished && !unfinished.IsBuilt)
+                    unit.ResumeBuilding(unfinished);
                 else
                     unit.MoveTo(new Vector3(target.x, unit.transform.position.y, unit.transform.position.z));
             }

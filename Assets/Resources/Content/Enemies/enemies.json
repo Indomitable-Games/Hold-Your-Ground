@@ -14,5 +14,90 @@
       "offsetY": 0.0,
       "width": 0.5
     }
+  },
+  {
+    "id": "shooter_zombie",
+    "name": "Shooter Zombie",
+    "prefab": "shooter_zombie",
+    "health": 80,
+    "speed": 1.5,
+    "jumpForce": 5.0,
+    "attackRange": 8.0,
+    "damage": 8,
+    "attacksPerSecond": 0.5,
+    "vision": {
+      "height": 6.0,
+      "offsetY": 1.5,
+      "width": 0.5
+    },
+    "projectile": {
+      "speed": 12.0,
+      "lifetime": 2.0,
+      "muzzleOffset": {
+        "x": 0.45,
+        "y": 2.6
+      },
+      "upwardAngle": 25.0
+    }
+  },
+  {
+    "id": "giant",
+    "name": "Giant",
+    "prefab": "giant",
+    "health": 400,
+    "speed": 1.0,
+    "jumpForce": 6.0,
+    "attackRange": 2.5,
+    "damage": 40,
+    "attacksPerSecond": 0.5,
+    "vision": {
+      "height": 8.0,
+      "offsetY": 2.5,
+      "width": 0.5
+    }
+  },
+  {
+    "id": "flyer",
+    "name": "Flyer",
+    "prefab": "flyer",
+    "health": 60,
+    "speed": 3.0,
+    "jumpForce": 5.0,
+    "attackRange": 7.0,
+    "damage": 6,
+    "attacksPerSecond": 0.7,
+    "vision": {
+      "height": 10.0,
+      "offsetY": 0.0,
+      "width": 0.5
+    },
+    "projectile": {
+      "speed": 15.0,
+      "lifetime": 2.0,
+      "muzzleOffset": {
+        "x": 0.9,
+        "y": 1.4
+      },
+      "upwardAngle": 25.0
+    },
+    "flight": {
+      "hoverHeight": 4.0
+    }
+  },
+  {
+    "id": "swarmer",
+    "name": "Swarmer",
+    "prefab": "swarmer",
+    "health": 30,
+    "speed": 4.0,
+    "jumpForce": 6.0,
+    "attackRange": 1.5,
+    "damage": 5,
+    "attacksPerSecond": 1.5,
+    "vision": {
+      "height": 4.0,
+      "offsetY": 0.8,
+      "width": 0.5
+    }
   }
 ]

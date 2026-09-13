@@ -24,6 +24,10 @@ public static class BattleContentGenerator
                 Waves = new()
                 {
                     new() { Enemy = "zombie", Count = 5, MinDistance = 91, MaxDistance = 119 },
+                    new() { Enemy = "shooter_zombie", Count = 2, MinDistance = 100, MaxDistance = 119 },
+                    new() { Enemy = "giant", Count = 1, MinDistance = 110, MaxDistance = 119 },
+                    new() { Enemy = "flyer", Count = 2, MinDistance = 95, MaxDistance = 119 },
+                    new() { Enemy = "swarmer", Count = 6, MinDistance = 91, MaxDistance = 105 },
                 },
             },
         };
