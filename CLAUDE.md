@@ -355,6 +355,11 @@ Assets/
 - `UnityEngine.Object` overrides `==` so a destroyed object compares equal to null. `?.`, `??`, `??=`, `is null`, `is not null` and `is not Foo foo` skip that override and treat a destroyed object as alive. For anything deriving from `UnityEngine.Object` (components, GameObjects, assets) use `== null`/`!= null` or `if (obj)`.
 - Plain C# objects follow All projects → Null checks.
 
+## Scenes built in code
+- Every scene is an empty root with one scene controller on it. The controller builds everything else from prefabs and data in code (the world, the level, the enemies); nothing is laid out by hand in the scene.
+- Why: generation and spawning stay under code's control, so a loading screen can run on the main thread while it happens, and an encounter can bring its enemies in however it wants instead of all being placed up front.
+- Heavy work (generation, bulk spawning) belongs in the controller's build, where a loading screen can spread it over frames, never in `Awake`/`Start` of a spawned object.
+
 ## State between scenes
 - One plain class in `Core/` (a run/session state) is the *only* thing that carries between scenes, and it is the only mutable game state. Created once at bootstrap.
 - Loaded content is held by one content database, immutable after load. Nothing ever writes into a loaded definition or a runtime object built from one.

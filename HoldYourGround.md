@@ -34,7 +34,7 @@ Scripts/
 - `Resources/Tile/TilePalette/` holds the Tile assets resource JSON references by path; their textures live in `Art/Tiles/Sprites/`.
 - Enemy frames: `Art/Sprites/Enemies/<Name>/<Clip>/`, read by `EnemyPrefabBuilder`. Structure frames: `Art/Sprites/Battle/<Name>/`, read by `StructurePrefabBuilder`.
 - Scenes load through `Core/SceneFlow` with the `GameScene` enum.
-- Every scene is an empty root whose controller builds it from prefabs in code (world, cave, enemies), never a scene laid out by hand. This is on purpose: generation and spawning stay under code's control so a loading screen can run on the main thread while it happens, and enemies can be brought in however the encounter wants. Keep heavy work out of `Awake`/`Start` on spawned objects for the same reason.
+- Each scene's controller derives from `Core/SceneControllerBase` (see CLAUDE.md → Scenes built in code).
 - Battle spawns every wave in `Build` for now; that hitch is accepted until the loading screen exists.
 
 ## Items
