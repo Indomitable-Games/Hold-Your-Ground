@@ -1,48 +1,59 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace HoldYourGround.Menu
+namespace HoldYourGround.Menu;
+
+public class PauseMenu : MonoBehaviour
 {
-    public class PauseMenu : MonoBehaviour
+    public static bool IsPaused { get; private set; }
+
+    [SerializeField] private GameObject pauseMenuUI;
+    [SerializeField] private GameObject pauseBackground;
+    [SerializeField] private InputActionReference pauseAction;
+
+    private void Awake()
     {
-        public static bool IsPaused { get; private set; }
+        if (pauseMenuUI == null) Debug.LogError($"{name}: pauseMenuUI is not assigned");
+        if (pauseBackground == null) Debug.LogError($"{name}: pauseBackground is not assigned");
+        if (pauseAction == null) Debug.LogError($"{name}: pauseAction is not assigned");
+    }
 
-        [SerializeField] private GameObject pauseMenuUI;
-        [SerializeField] private GameObject pauseBackground;
-        [SerializeField] private InputActionReference pauseAction;
+    private void OnEnable()
+    {
+        if (pauseAction == null) return;
+        pauseAction.action.performed += OnPausePerformed;
+        pauseAction.action.Enable();
+    }
 
-        private void OnEnable()
-        {
-            pauseAction.action.performed += OnPausePerformed;
-            pauseAction.action.Enable();
-        }
-
-        private void OnDisable()
+    private void OnDisable()
+    {
+        if (pauseAction != null)
         {
             pauseAction.action.performed -= OnPausePerformed;
             pauseAction.action.Disable();
         }
 
-        private void OnPausePerformed(InputAction.CallbackContext _)
+        // Leaving the scene while paused would otherwise carry a frozen clock into the next one.
+        if (IsPaused)
         {
-            if (IsPaused) Resume();
-            else Pause();
+            Time.timeScale = 1f;
+            IsPaused = false;
         }
+    }
 
-        #region Button targets (referenced by name from UnityEvents; do not rename)
-        public void Resume() => SetPaused(false);
+    private void OnPausePerformed(InputAction.CallbackContext _) => SetPaused(!IsPaused);
 
-        public void Quit() => Application.Quit();
-        #endregion
+    #region Button targets (referenced by name from UnityEvents; do not rename)
+    public void Resume() => SetPaused(false);
 
-        private void Pause() => SetPaused(true);
+    public void Quit() => Application.Quit();
+    #endregion
 
-        private void SetPaused(bool paused)
-        {
-            pauseMenuUI.SetActive(paused);
-            pauseBackground.SetActive(paused);
-            Time.timeScale = paused ? 0f : 1f;
-            IsPaused = paused;
-        }
+    private void SetPaused(bool paused)
+    {
+        pauseMenuUI.SetActive(paused);
+        pauseBackground.SetActive(paused);
+        Time.timeScale = paused ? 0f : 1f;
+        IsPaused = paused;
     }
 }

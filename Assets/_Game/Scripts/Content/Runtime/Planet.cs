@@ -51,8 +51,10 @@ public class Planet
         float veinType = Normalize(veinTypeNoise.GetNoise(x, y));
         float weighted = veinType * totalOreSpawnChance;
         float cumulative = 0f;
-        foreach (var ore in Ores)
+        // Indexed so the worker threads generating chunks don't box an enumerator for every vein tile.
+        for (int i = 0; i < Ores.Count; i++)
         {
+            var ore = Ores[i];
             cumulative += ore.SpawnChance;
             if (weighted <= cumulative)
                 return PickVariant(ore.Resource, veinType);

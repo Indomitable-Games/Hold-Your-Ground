@@ -45,12 +45,13 @@ public static class BuildPlacement
     /// Snaps to the nearest finished, empty mount within <paramref name="snapDistance"/> of the pointer.
     /// Falls back to an unbuildable spot at the pointer so the ghost still follows it.
     /// </summary>
-    public static Placement FindMount(IEnumerable<Buildable> structures, Vector3 pointer, float snapDistance)
+    public static Placement FindMount(IReadOnlyList<Buildable> structures, Vector3 pointer, float snapDistance)
     {
         Buildable nearest = null;
         float nearestDistance = snapDistance;
-        foreach (Buildable structure in structures)
+        for (int i = 0; i < structures.Count; i++)
         {
+            Buildable structure = structures[i];
             if (!structure.AcceptsMount) continue;
             float distance = Vector2.Distance(structure.MountPoint, pointer);
             if (distance >= nearestDistance) continue;
@@ -58,7 +59,7 @@ public static class BuildPlacement
             nearestDistance = distance;
         }
 
-        return nearest
+        return nearest != null
             ? new Placement(nearest.MountPoint, canBuild: true, nearest)
             : new Placement(new Vector3(pointer.x, pointer.y, 0f), canBuild: false);
     }

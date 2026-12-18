@@ -4,6 +4,6 @@ namespace HoldYourGround.Content.Defs;
 
 public class FlightDef
 {
-    /// <param name="HoverHeight">Units above the current target the enemy tries to hold while approaching.</param>
+    // Units above the current target the enemy tries to hold while approaching.
     [JsonProperty("hoverHeight")] public float HoverHeight { get; set; } = 4f;
 }

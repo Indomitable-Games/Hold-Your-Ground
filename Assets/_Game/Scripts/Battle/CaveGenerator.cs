@@ -28,6 +28,7 @@ public static class CaveGenerator
         var positions = new List<Vector3Int>();
         var tiles = new List<TileBase>();
         var centers = new List<int>();
+        var floors = new List<int>();
         int halfWidth = cave.Width / 2;
         int halfCave = cave.CaveHeight / 2;
         int floorBumpRemaining = 0;
@@ -51,6 +52,10 @@ public static class CaveGenerator
 
             int top = Mathf.RoundToInt(center + halfCave + ceilingJitter);
             int bottom = Mathf.RoundToInt(center - halfCave - floorJitter);
+            // Walkers hop one tile; a taller step strands them.
+            if (floors.Count > 0)
+                bottom = Mathf.Clamp(bottom, floors[^1] - 1, floors[^1] + 1);
+            floors.Add(bottom);
 
             for (int y = -cave.Height / 2; y < cave.Height / 2 - 1; y++)
             {
@@ -60,11 +65,11 @@ public static class CaveGenerator
             }
         }
 
-        return new CaveLayout(positions.ToArray(), tiles.ToArray(), centers.ToArray(), halfWidth);
+        return new CaveLayout(positions.ToArray(), tiles.ToArray(), centers.ToArray(), floors.ToArray(), halfWidth);
     }
 
     /// <summary>
-    /// Cells to clear for a flat floor under the ship with ramps sloping up on each side.
+    /// Cells to clear for a flat floor under the ship with ramps sloping up on each side until they meet the cave floor.
     /// Returns the cells and the spawn point above the floor's center.
     /// </summary>
     public static (List<Vector3Int> cells, Vector3Int spawn) CarveSpawnArea(CaveLayout layout, CaveGenDef cave, SpawnAreaDef area)
@@ -75,17 +80,22 @@ public static class CaveGenerator
 
         void ClearColumn(int x, int y)
         {
-            for (int h = 0; h <= area.ClearHeight; h++)
-                cells.Add(new Vector3Int(x, y + h, 0));
+            // Up to the cave's center at least, or a cave that climbs away from the ship leaves it sealed in a pocket.
+            int top = Mathf.Max(y + area.ClearHeight, layout.CenterAt(x));
+            for (; y <= top; y++)
+                cells.Add(new Vector3Int(x, y, 0));
+        }
+
+        void CarveRamp(int direction)
+        {
+            for (int i = 1; i <= area.RampLength || layout.FloorAt(direction * (halfFloor + i)) >= floorY + i; i++)
+                ClearColumn(direction * (halfFloor + i), floorY + i);
         }
 
         for (int x = -halfFloor; x <= halfFloor; x++)
             ClearColumn(x, floorY);
-        for (int i = 1; i <= area.RampLength; i++)
-        {
-            ClearColumn(-halfFloor - i, floorY + i);
-            ClearColumn(halfFloor + i, floorY + i);
-        }
+        CarveRamp(-1);
+        CarveRamp(1);
 
         return (cells, new Vector3Int(0, floorY + 4, 0));
     }

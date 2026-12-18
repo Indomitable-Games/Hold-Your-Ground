@@ -7,14 +7,16 @@ using UnityEngine.Tilemaps;
 
 namespace HoldYourGround.Mining;
 
-public static class TileMiner
+public class TileMiner
 {
-    /// <summary>
-    /// Clears every tile the drill outline crosses and returns the non-base resources that were in them.
-    /// </summary>
-    public static List<Resource> Mine(Tilemap tilemap, Vector2[] drillOutlineWorld)
+    private readonly List<Resource> mined = new();
+    // Null value: base rock or a tile with no resource. Tile.name allocates a string, so each tile asset is looked up once.
+    private readonly Dictionary<TileBase, Resource> resourceByTile = new();
+
+    /// <returns>The non-base resources in the tiles the drill outline crossed; those tiles are cleared. The list is reused by the next call.</returns>
+    public IReadOnlyList<Resource> Mine(Tilemap tilemap, Vector2[] drillOutlineWorld)
     {
-        var mined = new List<Resource>();
+        mined.Clear();
 
         var bounds = new Bounds(drillOutlineWorld[0], Vector3.zero);
         for (int i = 1; i < drillOutlineWorld.Length; i++)
@@ -37,12 +39,16 @@ public static class TileMiner
                 var rect = new Rect(center.x - cellSize.x / 2f, center.y - cellSize.y / 2f, cellSize.x, cellSize.y);
                 if (!OutlineCrosses(drillOutlineWorld, rect)) continue;
 
-                if (ContentDatabase.TileNameToResourceId.TryGetValue(tile.name, out string resourceId))
+                if (!resourceByTile.TryGetValue(tile, out Resource resource))
                 {
-                    var resource = ContentDatabase.Resources[resourceId];
-                    if (!resource.IsBase)
-                        mined.Add(resource);
+                    resource = ContentDatabase.TileNameToResourceId.TryGetValue(tile.name, out string resourceId)
+                        && ContentDatabase.Resources[resourceId] is { IsBase: false } ore
+                        ? ore
+                        : null;
+                    resourceByTile[tile] = resource;
                 }
+                if (resource != null)
+                    mined.Add(resource);
                 tilemap.SetTile(cell, null);
             }
         }

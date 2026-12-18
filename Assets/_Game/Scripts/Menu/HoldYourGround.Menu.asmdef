@@ -8,7 +8,6 @@
         "HoldYourGround.Shared",
         "UnityEngine.UI",
         "Unity.InputSystem",
-        "Unity.Cinemachine",
         "Unity.TextMeshPro"
     ],
     "includePlatforms": [],

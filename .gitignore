@@ -37,3 +37,6 @@ packages.config
 # OS
 .DS_Store
 Thumbs.db
+
+# Unity package-manager policy blob, generated per machine
+ProjectSettings/PackageManager.policy

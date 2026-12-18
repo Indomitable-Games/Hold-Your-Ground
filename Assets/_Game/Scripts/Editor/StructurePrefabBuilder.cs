@@ -7,12 +7,8 @@ using UnityEngine;
 
 namespace HoldYourGround.Editor;
 
-/// <summary>
-/// Builds the structures a miner places from Art/Sprites/Battle/&lt;Name&gt;/{Build,Broken}: the prefab
-/// (rebuilt in place so scene references survive) with a Buildable, its cube-to-structure Build clip
-/// and Broken clip, plus the miner's PlaceBlock clip and the PlaceBlock/Fixing states on
-/// Miner.controller. Rerunnable.
-/// </summary>
+// Also adds the miner's PlaceBlock clip and the PlaceBlock/Fixing states to Miner.controller. Prefabs are rebuilt
+// in place so scene references survive. Rerunnable.
 public static class StructurePrefabBuilder
 {
     private const string SpriteRoot = "Assets/_Game/Art/Sprites/Battle";
@@ -106,7 +102,8 @@ public static class StructurePrefabBuilder
         var renderer = go.AddComponent<SpriteRenderer>();
         renderer.sprite = buildFrames[0];
         renderer.sharedMaterial = SpriteClipTools.ReferenceSpriteMaterial();
-        go.AddComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Static;
+        // A turret rotates every frame, and moving a Static body rebuilds its collider; Kinematic is the cheap path.
+        go.AddComponent<Rigidbody2D>().bodyType = recipe.Tracks ? RigidbodyType2D.Kinematic : RigidbodyType2D.Static;
 
         // Pivot is at the base; the box covers the finished structure's footprint.
         Sprite finished = buildFrames[^1];

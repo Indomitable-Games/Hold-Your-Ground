@@ -4,12 +4,10 @@ using HoldYourGround.Content.Defs;
 
 namespace HoldYourGround.Items;
 
-/// <summary>
-/// TODO: no behaviours are registered yet. Each concrete behaviour goes in Items/Behaviours/, implements
-/// IItemBehaviour, and is registered here from GameBootstrap with the JSON "type" key it answers to, e.g.
-/// Register("fuelTank", def => new FuelTankBehaviour(def)). The item's JSON "behaviours" entries carry their
-/// own settings via ItemBehaviourDef.Settings, so a behaviour constructor reads what it needs from there.
-/// </summary>
+// TODO: no behaviours are registered yet. Each concrete behaviour goes in Items/Behaviours/, implements
+// IItemBehaviour, and is registered here from GameBootstrap with the JSON "type" key it answers to, e.g.
+// Register("fuelTank", def => new FuelTankBehaviour(def)). The item's JSON "behaviours" entries carry their
+// own settings via ItemBehaviourDef.Settings, so a behaviour constructor reads what it needs from there.
 public static class ItemBehaviourRegistry
 {
     private static readonly Dictionary<string, Func<ItemBehaviourDef, IItemBehaviour>> factories = new(StringComparer.OrdinalIgnoreCase);

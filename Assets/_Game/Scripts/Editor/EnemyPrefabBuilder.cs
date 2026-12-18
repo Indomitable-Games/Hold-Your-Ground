@@ -9,16 +9,14 @@ using UnityEngine;
 
 namespace HoldYourGround.Editor;
 
-/// <summary>
-/// One-shot build of an enemy from frames copied under Art/Sprites/&lt;Name&gt;/&lt;Clip&gt;/: sprite import
-/// settings (feet-centred pivots so every clip lines up), the clips, the animator controller, and the
-/// prefab(s). Each enemy is a recipe below. Rerunnable; overwrites in place and keeps GUIDs.
-/// </summary>
+// Builds each enemy from frames under Art/Sprites/<Name>/<Clip>/: import settings (feet-centred pivots so every
+// clip lines up), clips, animator controller and prefab. Rerunnable; overwrites in place and keeps GUIDs.
 public static class EnemyPrefabBuilder
 {
-    private const string SpriteRoot = "Assets/_Game/Art/Sprites";
+    private const string SpriteRoot = "Assets/_Game/Art/Sprites/Enemies";
     private const string AnimationRoot = "Assets/_Game/Art/Animations/Enemies";
     private const string PrefabRoot = "Assets/_Game/Prefabs/Battle";
+    private const string WalkerMaterial = "Assets/_Game/Settings/Walker.physicsMaterial2D";
 
     private enum Role { Idle, Move, Attack, Death }
 
@@ -293,12 +291,15 @@ public static class EnemyPrefabBuilder
 
         var body = go.AddComponent<Rigidbody2D>();
         body.constraints = RigidbodyConstraints2D.FreezeRotation;
+        body.interpolation = RigidbodyInterpolation2D.Interpolate;
         if (recipe.Flies)
             body.gravityScale = 0f;
 
         // Pivot is at the feet, so the capsule is lifted by half its height.
         Bounds spriteBounds = renderer.sprite.bounds;
         var capsule = go.AddComponent<CapsuleCollider2D>();
+        // Frictionless: pressing into a step would otherwise drag on the hop that is meant to clear it.
+        capsule.sharedMaterial = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(WalkerMaterial);
         capsule.direction = recipe.WideBody ? CapsuleDirection2D.Horizontal : CapsuleDirection2D.Vertical;
         capsule.size = recipe.WideBody
             ? new Vector2(spriteBounds.size.x * 0.8f, spriteBounds.size.y * 0.8f)

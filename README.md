@@ -8,7 +8,7 @@ A Unity 6 (URP 2D) game in three phases:
 
 ## Opening the project
 
-- Unity **6000.3 LTS** (exact version in `ProjectSettings/ProjectVersion.txt`). Unity Hub will offer to install it.
+- Unity **6000.7 LTS** (exact version in `ProjectSettings/ProjectVersion.txt`). Unity Hub will offer to install it.
 - Everything the project needs is in `Packages/manifest.json`; no extra downloads.
 - Scenes to press Play in: `Assets/_Game/Scenes/MainMenu.unity` is the front door; `Mining` and `Battle` also run standalone with default run state.
 

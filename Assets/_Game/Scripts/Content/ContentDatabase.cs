@@ -9,10 +9,6 @@ using UnityEngine;
 
 namespace HoldYourGround.Content;
 
-/// <summary>
-/// Everything loaded from JSON, immutable after Load(). Base content comes from Resources/Content/&lt;Folder&gt;,
-/// then any StreamingAssets/Mods/&lt;mod&gt;/&lt;Folder&gt;/*.json overrides entries with the same id.
-/// </summary>
 public static class ContentDatabase
 {
     private const string ResourcesRoot = "Content";

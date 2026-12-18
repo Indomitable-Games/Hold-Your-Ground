@@ -9,7 +9,7 @@ public class BattleCameraDef
     [JsonProperty("maxZoom")] public float MaxZoom { get; set; } = 20f;
     [JsonProperty("panSpeed")] public float PanSpeed { get; set; } = 25f;
     [JsonProperty("smoothTime")] public float SmoothTime { get; set; } = 0.2f;
-    /// <param name="EdgePanPixels">Pointer within this many pixels of a screen edge pans the camera.</param>
+    // Pointer within this many pixels of a screen edge pans the camera.
     [JsonProperty("edgePanPixels")] public float EdgePanPixels { get; set; } = 50f;
     [JsonProperty("minX")] public float MinX { get; set; } = -200f;
     [JsonProperty("maxX")] public float MaxX { get; set; } = 200f;

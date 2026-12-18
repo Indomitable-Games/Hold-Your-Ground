@@ -6,7 +6,7 @@ public class EnemyDef
 {
     [JsonProperty("id")] public string Id { get; set; }
     [JsonProperty("name")] public string Name { get; set; }
-    /// <param name="Prefab">Key matched against the enemy prefab table wired on the Battle scene controller.</param>
+    // Key matched against the enemy prefab table wired on the Battle scene controller.
     [JsonProperty("prefab")] public string Prefab { get; set; }
     [JsonProperty("health")] public int Health { get; set; } = 100;
     [JsonProperty("speed")] public float Speed { get; set; } = 2f;
@@ -15,8 +15,8 @@ public class EnemyDef
     [JsonProperty("damage")] public int Damage { get; set; } = 10;
     [JsonProperty("attacksPerSecond")] public float AttacksPerSecond { get; set; } = 2f;
     [JsonProperty("vision")] public VisionDef Vision { get; set; } = new();
-    /// <param name="Projectile">Null for melee enemies; required by ranged prefabs.</param>
+    // Null for melee enemies; required by ranged prefabs.
     [JsonProperty("projectile")] public ProjectileDef Projectile { get; set; }
-    /// <param name="Flight">Null for walkers; required by flying prefabs.</param>
+    // Null for walkers; required by flying prefabs.
     [JsonProperty("flight")] public FlightDef Flight { get; set; }
 }

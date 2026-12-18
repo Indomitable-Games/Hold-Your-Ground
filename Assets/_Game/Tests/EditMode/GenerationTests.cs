@@ -52,8 +52,37 @@ public class GenerationTests
         var (cells, spawn) = CaveGenerator.CarveSpawnArea(layout, cave, area);
 
         Assert.That(spawn.x, Is.EqualTo(0));
-        Assert.That(cells.Min(c => c.x), Is.EqualTo(-area.FloorWidth / 2 - area.RampLength));
-        Assert.That(cells.Max(c => c.x), Is.EqualTo(area.FloorWidth / 2 + area.RampLength));
+        Assert.That(cells.Min(c => c.x), Is.LessThanOrEqualTo(-area.FloorWidth / 2 - area.RampLength));
+        Assert.That(cells.Max(c => c.x), Is.GreaterThanOrEqualTo(area.FloorWidth / 2 + area.RampLength));
+    }
+
+    [Test]
+    public void EveryShippedCaveCanBeWalkedToTheShip([NUnit.Framework.Range(0, 59)] int seed)
+    {
+        var planet = ContentDatabase.PlanetsInOrder[0];
+        foreach (var battle in ContentDatabase.Battles.Values)
+        {
+            var layout = CaveGenerator.Generate(planet, battle.Cave, seed);
+            var (carved, _) = CaveGenerator.CarveSpawnArea(layout, battle.Cave, battle.SpawnArea);
+            var solid = layout.Positions.Except(carved).ToHashSet();
+
+            int reach = battle.Waves.Max(w => w.MaxDistance);
+            int previous = FloorBelowCenter(-reach);
+            for (int x = -reach + 1; x <= reach; x++)
+            {
+                int floor = FloorBelowCenter(x);
+                int climb = x <= 0 ? floor - previous : previous - floor;
+                Assert.That(climb, Is.LessThanOrEqualTo(1), $"'{battle.Id}' column {x} is a wall on the way to the ship");
+                previous = floor;
+            }
+
+            int FloorBelowCenter(int x)
+            {
+                int y = layout.CenterAt(x);
+                while (!solid.Contains(new Vector3Int(x, y, 0))) y--;
+                return y;
+            }
+        }
     }
 
     [Test]

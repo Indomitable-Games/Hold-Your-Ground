@@ -5,10 +5,6 @@ using HoldYourGround.Items;
 
 namespace HoldYourGround.Core;
 
-/// <summary>
-/// The one mutable object that carries between scenes: what the player chose in the menu, what they have
-/// mined so far, and where they are in the planet's battle sequence. Created once by GameBootstrap.
-/// </summary>
 public class RunState
 {
     public static RunState Current { get; private set; }

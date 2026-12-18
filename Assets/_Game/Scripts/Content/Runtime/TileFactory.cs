@@ -50,6 +50,7 @@ public static class TileFactory
         int offsetX = (BakedSize - overlayWidth) / 2;
         int offsetY = (BakedSize - overlayHeight) / 2;
 
+        Color[] combinedPixels = combined.GetPixels();
         for (int y = 0; y < overlayHeight; y++)
         {
             for (int x = 0; x < overlayWidth; x++)
@@ -60,11 +61,12 @@ public static class TileFactory
                     continue;
 
                 Color fg = overlayPixels[y * overlayWidth + x];
-                Color bg = combined.GetPixel(targetX, targetY);
-                combined.SetPixel(targetX, targetY, fg.a * fg + (1f - fg.a) * bg);
+                int target = targetY * BakedSize + targetX;
+                combinedPixels[target] = fg.a * fg + (1f - fg.a) * combinedPixels[target];
             }
         }
 
+        combined.SetPixels(combinedPixels);
         combined.Apply();
         return Sprite.Create(combined, new Rect(0, 0, BakedSize, BakedSize), new Vector2(0.5f, 0.5f), background.pixelsPerUnit);
     }
